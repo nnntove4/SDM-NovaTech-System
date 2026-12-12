@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>NovaTech Project Management System</title>
+    <meta name="claude:search"
+        content="NovaTech project management web portal with role-based sign-in. Clients request projects, approve proposals and pay; project managers plan milestones and staff; suppliers apply and are approved by administrators; finance and management see statements and dashboards.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
+    <style>
+        :root {
+            --bg: #fff;
+            --sf: #f5f5f5;
+            --tx: #111;
+            --mu: #666;
+            --rl: #e1e1e1;
+            --pr: #111;
+            --pt: #fff;
+            --ac: #f5b800;
+            --ok: #0f7b45;
+            --wn: #9a6700;
+            --er: #c0321f;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme=light]) {
+                --bg: #0d0d0d;
+                --sf: #181818;
+                --tx: #f2f2f2;
+                --mu: #a0a0a0;
+                --rl: #2c2c2c;
+                --pr: #fff;
+                --pt: #000;
+                --ac: #f5b800;
+                --ok: #4cd18a;
+                --wn: #f5b800;
+                --er: #ff7a6b;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme=dark] {
+            --bg: #0d0d0d;
+            --sf: #181818;
+            --tx: #f2f2f2;
+            --mu: #a0a0a0;
+            --rl: #2c2c2c;
+            --pr: #fff;
+            --pt: #000;
+            --ac: #f5b800;
+            --ok: #4cd18a;
+            --wn: #f5b800;
+            --er: #ff7a6b;
+            color-scheme: dark
+        }
+
+        html {
+            scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 70px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 16px/1.55 "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: var(--bg);
+            z-index: 30
+        }
+
+        h1,
+        h2,
+        .big,
+        .ref,
+        .brand,
+        .ct,
+        .steps li::before {
+            font-family: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+            letter-spacing: -.01em
+        }
+
+        a {
+            color: inherit
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: auto;
+            padding: 0 28px
+        }
+
+        .hd {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 20;
+            background: var(--bg);
+            border-bottom: 1px solid var(--rl)
+        }
+
+        .hd .wrap {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            height: 62px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 21px;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap
+        }
+
+        .brand i {
+            display: grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            background: var(--pr);
+            color: var(--pt);
+            font-style: normal;
+            font-size: 15px;
+            border-radius: 5px
+        }
+
+        #nav {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto
+        }
+
+        #nav a {
+            padding: 7px 13px;
+            color: var(--mu);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            border-radius: 99px
+        }
+
+        #nav a:hover {
+            color: var(--tx)
+        }
+
+        #nav a.on {
+            background: var(--pr);
+            color: var(--pt)
+        }
+
+        #sub {
+            border-bottom: 1px solid var(--rl)
+        }
+
+        #sub .wrap {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto
+        }
+
+        #sub a {
+            padding: 12px 0 10px;
+            text-decoration: none;
+            color: var(--mu);
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent
+        }
+
+        #sub a.on {
+            color: var(--tx);
+            border-color: var(--ac)
+        }
+
+        .crumb {
+            color: var(--mu);
+            font-size: 14px;
+            font-weight: 600;
+            margin: 30px 0 4px
+        }
+
+        .top h1 {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.1
+        }
+
+        .sub {
+            color: var(--mu);
+            font-size: 15px;
+            margin: 4px 0 0
+        }
+
+        .pl {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 22px 0 6px;
+            overflow-x: auto
+        }
+
+        .pl li {
+            flex: 1;
+            min-width: 88px;
+            position: relative;
+            padding-top: 24px;
+            font-size: 13.5px;
+            color: var(--mu)
+        }
+
+        .pl li::before {
+            content: "";
+            position: absolute;
+            top: 7px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--rl)
+        }
+
+        .pl li::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--rl)
+        }
+
+        .pl li.d {
+            color: var(--tx)
+        }
+
+        .pl li.d::before {
+            background: var(--pr)
+        }
+
+        .pl li.d::after {
+            background: var(--pr);
+            border-color: var(--pr)
+        }
+
+        .pl li.c {
+            color: var(--tx);
+            font-weight: 700
+        }
+
+        .pl li.c::after {
+            background: var(--ac);
+            border-color: var(--ac);
+            box-shadow: 0 0 0 4px rgba(245, 184, 0, .28)
+        }
+
+        .ct {
+            display: block;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2
+        }
+
+        .nx {
+            margin: 14px 0 0;
+            padding: 10px 14px;
+            background: var(--sf);
+            border-left: 4px solid var(--ac);
+            font-size: 15px
+        }
+
+        main {
+            padding-top: 30px;
+            padding-bottom: 64px;
+            display: grid;
+            gap: 40px
+        }
+
+        .g2 {
+            display: grid;
+            gap: 40px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr))
+        }
+
+        .cd {
+            border-top: 2px solid var(--tx);
+            padding-top: 14px;
+            min-width: 0
+        }
+
+        .cd:has(input, select, textarea) {
+            border: 1px solid var(--rl);
+            border-radius: 8px;
+            padding: 22px
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 10px
+        }
+
+        .toast {
+            border-left: 4px solid var(--ok);
+            background: var(--sf);
+            padding: 10px 14px;
+            font-weight: 600
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mu);
+            margin: 12px 0 3px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            font: inherit;
+            color: var(--tx);
+            background: var(--bg);
+            border: 1px solid #bdbdbd;
+            border-radius: 6px;
+            padding: 9px 11px
+        }
+
+        textarea {
+            min-height: 68px;
+            resize: vertical
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus,
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--tx);
+            outline-offset: 2px
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 12px
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--pr);
+            color: var(--pt);
+            border: 1px solid var(--pr);
+            border-radius: 99px;
+            padding: 9px 20px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 14px 8px 0 0;
+            text-decoration: none
+        }
+
+        .btn.s {
+            background: none;
+            color: var(--tx);
+            border-color: var(--tx)
+        }
+
+        .btn.d {
+            background: none;
+            color: var(--er);
+            border-color: var(--er)
+        }
+
+        .btn.m {
+            padding: 3px 12px;
+            margin: 0;
+            font-size: 14px
+        }
+
+        .btn:disabled {
+            opacity: .35;
+            cursor: not-allowed
+        }
+
+        .sc {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 12px 9px 0;
+            border-bottom: 1px solid var(--rl);
+            vertical-align: top
+        }
+
+        th {
+            color: var(--mu);
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--tx)
+        }
+
+        td.n,
+        th.n {
+            text-align: right;
+            white-space: nowrap
+        }
+
+        .b {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 700
+        }
+
+        .b::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor
+        }
+
+        .b.ok {
+            color: var(--ok)
+        }
+
+        .b.wn {
+            color: var(--wn)
+        }
+
+        .b.er {
+            color: var(--er)
+        }
+
+        .ref {
+            display: inline-block;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: .05em;
+            border: 3px solid var(--tx);
+            padding: 2px 14px;
+            border-radius: 4px;
+            transform: rotate(-2deg);
+            margin-top: 6px
+        }
+
+        .ref.new {
+            animation: stamp .55s cubic-bezier(.2, 1.5, .4, 1)
+        }
+
+        @keyframes stamp {
+            from {
+                transform: rotate(-12deg) scale(1.9);
+                opacity: 0
+            }
+
+            to {
+                transform: rotate(-2deg) scale(1);
+                opacity: 1
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .ref.new {
+                animation: none
+            }
+        }
+
+        .bar {
+            height: 6px;
+            background: var(--rl);
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--pr)
+        }
+
+        .big {
+            font-size: clamp(34px, 6vw, 56px);
+            font-weight: 800;
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums
+        }
+
+        .big span {
+            font-size: .45em;
+            color: var(--mu)
+        }
+
+        .lead p {
+            max-width: 62ch;
+            margin: 8px 0 14px
+        }
+
+        .dl {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            margin: 0
+        }
+
+        .dl dt,
+        .dl dd {
+            margin: 0;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--rl)
+        }
+
+        .dl dd {
+            font-weight: 700;
+            text-align: right
+        }
+
+        .emp {
+            color: var(--mu);
+            padding: 6px 0;
+            margin: 0
+        }
+
+        .st {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px
+        }
+
+        .st button {
+            width: 42px;
+            height: 42px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 17px;
+            background: var(--bg);
+            color: var(--tx);
+            border: 1px solid #bdbdbd;
+            border-radius: 6px;
+            cursor: pointer
+        }
+
+        .st button.on {
+            background: var(--pr);
+            border-color: var(--pr);
+            color: var(--pt)
+        }
+
+        .ms {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--rl)
+        }
+
+        .hero {
+            padding: 56px 0 8px
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 7.5vw, 84px);
+            font-weight: 800;
+            line-height: 1;
+            margin: 14px 0 18px;
+            max-width: 13ch
+        }
+
+        .hero p {
+            font-size: 19px;
+            max-width: 54ch;
+            color: var(--mu);
+            margin: 0
+        }
+
+        .tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 14px !important;
+            color: var(--tx) !important
+        }
+
+        .tag span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--ac)
+        }
+
+        .steps {
+            counter-reset: s;
+            list-style: none;
+            padding: 0;
+            margin: 0
+        }
+
+        .steps li {
+            display: flex;
+            gap: 18px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--rl);
+            text-decoration: none;
+            font-size: 17px
+        }
+
+        .steps li::before {
+            counter-increment: s;
+            content: counter(s);
+            width: 26px;
+            font-weight: 800;
+            color: var(--mu)
+        }
+
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr))
+        }
+
+        .roles>div {
+            padding: 16px 16px 18px 0
+        }
+
+        .roles b {
+            display: block;
+            font-size: 17px
+        }
+
+        .roles span {
+            color: var(--mu);
+            font-size: 14.5px
+        }
+
+        .mdl {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(0, 0, 0, .55);
+            display: grid;
+            place-items: center;
+            padding: 16px
+        }
+
+        .dlg {
+            background: var(--bg);
+            color: var(--tx);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 92vh;
+            overflow: auto;
+            padding: 28px;
+            position: relative
+        }
+
+        .dlg h2 {
+            font-family: "Bricolage Grotesque", system-ui, sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0 0 2px
+        }
+
+        .dlg .btn {
+            width: 100%;
+            margin: 16px 0 0
+        }
+
+        .x {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: 0;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--mu)
+        }
+
+        .alt {
+            font-size: 14.5px;
+            color: var(--mu);
+            margin: 16px 0 0;
+            text-align: center
+        }
+
+        .alt button {
+            background: none;
+            border: 0;
+            color: var(--tx);
+            font: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 0
+        }
+
+        @media print{.hd,#top,footer,.btn,.x,.toast{display:none!important}body:has(#modal:not([hidden])) #app{display:none}.mdl{position:static;background:none}.dlg{max-height:none;overflow:visible}}
+
+        .err {
+            color: var(--er);
+            font-size: 14px;
+            min-height: 20px;
+            margin: 8px 0 0
+        }
+
+        .ph {
+            padding: 44px 0 0
+        }
+
+        .ph h1 {
+            font-size: clamp(34px, 5.5vw, 60px);
+            font-weight: 800;
+            line-height: 1.05;
+            margin: 0 0 12px;
+            max-width: 18ch
+        }
+
+        .ph p {
+            color: var(--mu);
+            font-size: 18px;
+            max-width: 58ch;
+            margin: 0
+        }
+
+        .faq details {
+            border-bottom: 1px solid var(--rl);
+            padding: 13px 0
+        }
+
+        .faq summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 17px
+        }
+
+        .faq p {
+            margin: 8px 0 0;
+            color: var(--mu);
+            max-width: 70ch
+        }
+
+        .cta {
+            background: var(--pr);
+            color: var(--pt);
+            border-radius: 12px;
+            padding: 38px
+        }
+
+        .cta h2 {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0 0 6px
+        }
+
+        .cta p {
+            margin: 0;
+            opacity: .8;
+            max-width: 50ch
+        }
+
+        .cta .btn {
+            background: var(--pt);
+            color: var(--pr);
+            border-color: var(--pt)
+        }
+
+        .cta .btn.s {
+            background: none;
+            color: var(--pt)
+        }
+
+        .fg {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 28px;
+            width: 100%
+        }
+
+        .fg b {
+            display: block;
+            margin-bottom: 6px
+        }
+
+        .fg p {
+            margin: 0
+        }
+
+        footer a {
+            display: block;
+            text-decoration: none;
+            color: var(--mu);
+            padding: 2px 0
+        }
+
+        footer a:hover {
+            color: var(--tx)
+        }
+
+        .cp {
+            width: 100%;
+            margin: 0;
+            padding-top: 18px;
+            border-top: 1px solid var(--rl);
+            font-size: 13.5px
+        }
+
+        @media(max-width:760px) {
+            .fg {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        .ah {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px
+        }
+
+        .ah h2 {
+            margin: 0
+        }
+
+        .stats {
+            display: flex;
+            gap: 34px;
+            flex-wrap: wrap
+        }
+
+        .stats b {
+            display: block;
+            font: 800 28px "Bricolage Grotesque", system-ui, sans-serif;
+            font-variant-numeric: tabular-nums
+        }
+
+        .stats span {
+            color: var(--mu);
+            font-size: 14px
+        }
+
+        tr.lk {
+            cursor: pointer
+        }
+
+        tr.lk:hover td {
+            background: var(--sf)
+        }
+
+        .back {
+            display: inline-block;
+            margin: 26px 0 6px;
+            color: var(--mu);
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 14px
+        }
+
+        .back:hover {
+            color: var(--tx)
+        }
+
+        .dlg.w {
+            max-width: 600px
+        }
+
+        .dlg .dl {
+            margin-top: 8px
+        }
+
+        .herog {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 36px;
+            align-items: center
+        }
+
+        .art {
+            width: 100%;
+            color: var(--tx)
+        }
+
+        .art svg {
+            width: 100%;
+            height: auto;
+            display: block
+        }
+
+        .ic {
+            width: 44px;
+            height: 44px;
+            margin-bottom: 6px;
+            color: var(--tx)
+        }
+
+        @media(max-width:860px) {
+            .herog {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .map {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/10;
+            border: 1px solid var(--rl);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--sf)
+        }
+
+        .map img {
+            display: block;
+            width: 100%;
+            height: auto
+        }
+
+        .toast.bad {
+            border-color: var(--er)
+        }
+
+        .who {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            white-space: nowrap
+        }
+
+        .who span {
+            color: var(--mu)
+        }
+
+        footer {
+            border-top: 1px solid var(--rl);
+            padding: 26px 0 36px;
+            color: var(--mu);
+            font-size: 14px
+        }
+
+        footer .wrap {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        footer b {
+            color: var(--tx)
+        }
+
+        @media(max-width:760px) {
+            .hd .wrap {
+                height: auto;
+                padding-top: 10px;
+                padding-bottom: 6px;
+                flex-wrap: wrap;
+                gap: 6px
+            }
+
+            .wrap {
+                padding: 0 16px
+            }
+
+            .top h1 {
+                font-size: 30px
+            }
+
+            .row {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hd">
+        <div class="wrap"><a class="brand" href="#home"><i>N</i>NovaTech</a>
+            <nav id="nav"></nav>
+            <div class="who" id="who"></div>
+        </div>
+    </header>
+    <div class="wrap top" id="top"></div>
+    <main class="wrap" id="app"></main>
+    <footer id="ft"></footer>
+    <div class="mdl" id="modal" hidden></div>
+    <script>
+        const TABS = ['Client', 'Project', 'Engineer', 'Supplier', 'Admin', 'Finance', 'Dashboard'], SK = ['Developer', 'Designer', 'QA', 'Analyst'], KEY = 'nt-v2';
+        const fresh = () => ({
+            tab: 'Home', pg: '', h: '', users: [], cur: null, seq: 0, sk: 'All', P: [],
+            staff: [['Aisyah R.', 'Developer'], ['Daniel T.', 'Developer'], ['Mei Ling', 'Designer'], ['Ravi K.', 'QA'], ['Farah N.', 'Analyst'], ['Hakim Z.', 'Developer']].map((s, i) => ({ n: s[0], s: s[1], a: i != 5, p: null, lv: i == 5 })),
+            sup: [], log: [], ov: {}, perm: {}, cfg: { charge: 10, init: 30, reply: 7 }, stm: {}, toast: ''
+        });
+        const ACC = [['client@kenari.example', 'Nur Aisyah', 'client', 'Kenari Logistics Sdn Bhd'], ['client@orchid.example', 'Daniel Lim', 'client', 'Orchid Retail Sdn Bhd'], ['pm@novatech.example', 'Farid Hassan', 'pm'], ['engineer@novatech.example', 'Aisyah R.', 'engineer'], ['supplier@selatan.example', 'Selatan Cloud Services', 'supplier'], ['admin@novatech.example', 'Mei Ling Tan', 'admin'], ['finance@novatech.example', 'Priya Nair', 'finance'], ['management@novatech.example', 'Dato’ Rahman', 'management']].map(a => ({ e: a[0], n: a[1], r: a[2], org: a[3] }));
+        ACC.find(a => a.r == 'engineer').si = 0;
+        const allAcc = (st) => ACC.concat((st || S).users).map(a => ({ ...a, ...(st || S).ov[a.e] }));
+        const KEEP = ['seq', 'P', 'staff', 'sup', 'log', 'cur', 'users', 'ov', 'perm', 'cfg', 'stm'];
+        function load() { const x = fresh(); try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { KEEP.forEach(k => { if (o[k] !== undefined) x[k] = o[k] }); x.user = allAcc(x).find(a => a.e == o.u && !a.off) || null; return x } } catch (e) { } return seed(x) }
+        function save() { try { const o = { u: S.user && S.user.e }; KEEP.forEach(k => o[k] = S[k]); localStorage.setItem(KEY, JSON.stringify(o)) } catch (e) { } }
+        let S;
+        const $ = id => document.getElementById(id), g = id => $(id) ? $(id).value.trim() : '';
+        const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const RM = n => 'RM ' + Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const day = d => d.toISOString().slice(0, 10), add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return day(x) };
+        const cur = () => S.P.find(p => p.id == S.cur);
+        const total = p => (p.prop ? p.prop.cost : 0) + p.ch.filter(c => c.st == 'Approved').reduce((a, c) => a + c.cost, 0);
+        const prog = p => p.ms.length ? Math.round(p.ms.filter(m => m.done).length / p.ms.length * 100) : 0;
+        const bc = s => ({ Requested: '', ['Proposal sent']: 'wn', Active: '', Completed: 'ok', Cancelled: 'er', Approved: 'ok', Pending: 'wn', Rejected: 'er', 'Awaiting client': 'wn', 'Awaiting evaluation': 'wn', Open: 'wn', Resolved: 'ok', Done: 'ok', 'In progress': 'wn', 'To do': '', Paid: 'ok', 'Awaiting payment': 'wn', 'Month open': '', Disabled: 'er' }[s] || '');
+        const STG = ["Request", "Proposal", "Paid", "Staffed", "Delivery", "Accepted", "Settled"];
+        const done = p => [true, !!p.prop, !!p.ref, p.staff.length > 0, p.ms.length > 0 && p.ms.every(m => m.done), !!p.accepted, !!p.accepted && total(p) - p.paid <= 0];
+        const stage = p => { const i = done(p).indexOf(false); return i < 0 ? 6 : i };
+        const B = (s, c) => `<span class="b ${c ?? bc(s)}">${esc(s)}</span>`;
+        function say(m) { S.toast = m; S.bad = 0; R() }
+        function sel(list, empty) {
+            if (!list.length) return `<p class="emp">${empty}</p>`; if (!cur() || !list.includes(cur())) S.cur = list[0].id;
+            return `<label>Project</label><select onchange="S.cur=+this.value;R()">${list.map(p => `<option value="${p.id}" ${p.id == S.cur ? 'selected' : ''}>${p.ref || 'Request #' + p.id} – ${esc(p.title)}</option>`).join('')}</select>`
+        }
+        function reset() { try { localStorage.removeItem(KEY) } catch (e) { } S = seed(fresh()); closeM(); S.h = ''; location.hash = 'home'; route() }
+
+
+        /* ---------- shared ---------- */
+        const P0 = id => S.P.find(p => p.id == id), stl = p => p.status == 'Cancelled' ? 'Cancelled' : STG[stage(p)], pb = p => `<div class="bar" style="min-width:70px"><i style="width:${prog(p)}%"></i></div>`;
+        const tb = (h, r, e) => r.length ? `<div class="sc"><table><tr>${h.map(x => `<th${x[0] == '#' ? ' class="n"' : ''}>${x.replace('#', '')}</th>`).join('')}</tr>${r.join('')}</table></div>` : `<p class="emp">${e}</p>`;
+        const hd = (t, b) => `<div class="ah"><h2>${t}</h2>${b || ''}</div>`, stats = a => `<div class="stats">${a.map(x => `<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>`;
+        const lkRow = (r, c) => `<tr class="lk" onclick="location.hash='${r}'">${c}</tr>`, own = u => S.P.filter(p => p.owner == u.e);
+        const pipe = p => { if (p.status == 'Cancelled') return `<p class="sub">${B('Cancelled')} This request was cancelled.</p>`; const d = done(p), c = d.indexOf(false); return `<ol class="pl">${STG.map((x, i) => `<li class="${d[i] ? 'd' : i == c ? 'c' : ''}">${x}</li>`).join('')}</ol>` };
+        function D(t, sub, body, btn, fn, w) { $('modal').hidden = false; $('modal').innerHTML = `<div class="dlg ${w ? 'w' : ''}" role="dialog" aria-modal="true" aria-label="${t}"><button class="x" aria-label="Close" onclick="closeM()">×</button><h2>${t}</h2><p class="sub">${sub || ''}</p>${body}<p class="err" id="merr" role="alert"></p>${btn ? `<button class="btn" onclick="${fn}">${btn}</button>` : ''}</div>`; setTimeout(() => { const i = $('modal').querySelector('input,select,textarea'); i && i.focus() }, 30) }
+        const Dc = (t, s, b, fn) => D(t, s, '', b, fn);
+        const info = p => `<dl class="dl"><dt>Client</dt><dd>${esc(p.client)}</dd><dt>Requested</dt><dd>${p.date}</dd><dt>Estimated budget</dt><dd>${RM(p.budget)}</dd><dt>Expected completion</dt><dd>${p.due || 'Not set'}</dd></dl>${p.desc ? `<h3>Objectives</h3><p>${esc(p.desc)}</p>` : ''}${p.feat ? `<h3>Required features</h3><p style="white-space:pre-line">${esc(p.feat)}</p>` : ''}`;
+        const propView = p => { if (!p.prop) return '<p class="emp">The proposal is being prepared.</p>'; const q = p.prop; return `<dl class="dl"><dt>Cost</dt><dd>${RM(q.cost)}</dd><dt>Initial payment (${q.init}%)</dt><dd>${RM(q.cost * q.init / 100)}</dd><dt>Schedule</dt><dd>${q.start} to ${q.end}</dd><dt>Reply by</dt><dd>${q.deadline}</dd></dl><h3>Deliverables</h3><p style="white-space:pre-line">${esc(q.deliv || 'Not specified')}</p><h3>Terms and conditions</h3><p>${esc(q.terms)}</p>` };
+        const money = p => `<dl class="dl"><dt>Contract value</dt><dd>${RM(total(p))}</dd><dt>Paid</dt><dd>${RM(p.paid || 0)}</dd><dt>Outstanding</dt><dd>${RM(total(p) - (p.paid || 0))}</dd></dl>`;
+        const msRows = (p, e) => p.ms.length ? p.ms.map((m, i) => `<div class="ms"><span>${esc(m.n)} <span class="sub">due ${m.due || 'not set'}</span></span><span>${B(m.done ? 'Done' : 'In progress', m.done ? 'ok' : 'wn')}${e ? ` <button class="btn m s" onclick="tgl(${p.id},${i})">${m.done ? 'Reopen' : 'Mark done'}</button>` : ''}</span></div>`).join('') : '<p class="emp">No milestones have been added yet.</p>';
+        const teamRows = (p, e) => p.staff.length ? p.staff.map(i => `<div class="ms"><span>${esc(S.staff[i].n)}<br><span class="sub">${S.staff[i].s}</span></span>${e ? `<button class="btn m s" onclick="unassign(${p.id},${i})">Release</button>` : ''}</div>`).join('') : '<p class="emp">No team members assigned yet.</p>';
+        const chTable = (p, c) => tb(['Change', '#Cost', '#Time', 'Resources', 'Status', ''], p.ch.map((x, i) => { const w = x.st == 'Awaiting evaluation'; return `<tr><td>${esc(x.desc)}<br><span class="sub">Raised by ${esc(x.by || 'Project manager')}${w ? '' : ', ' + x.pct + '% of contract'}</span></td><td class="n">${w ? '–' : RM(x.cost)}</td><td class="n">${w ? '–' : '+' + x.days + ' days'}</td><td>${w ? '–' : x.need + ' needed ' + (x.ok ? B('Available', 'ok') : B('Short', 'er'))}</td><td>${B(x.st)}</td><td>${c && x.st == 'Awaiting client' ? `<button class="btn m" onclick="chDlg(${p.id},${i})">Review</button>` : ''}${!c && w && S.user.r == 'pm' ? `<button class="btn m" onclick="chgDlg(${p.id},${i})">Evaluate</button>` : ''}</td></tr>` }), 'No change requests.');
+        /* ---------- client ---------- */
+        function nrDlg() { D('New project request', 'Tell us what you need and we will prepare a proposal.', `<label>Company name</label><input id="nr-c" value="${esc(S.user.org || '')}"><label>Project title</label><input id="nr-t" placeholder="e.g. Customer portal"><label>Objectives</label><textarea id="nr-d"></textarea><label>Required features</label><textarea id="nr-f" placeholder="One per line"></textarea><div class="row"><div><label>Expected completion</label><input id="nr-e" type="date"></div><div><label>Estimated budget (RM)</label><input id="nr-b" type="number"></div></div>`, 'Submit request', 'newReq()', 1) }
+        function newReq() {
+            const t = g('nr-t'), c = g('nr-c'); if (!t || !c) return mErr('Enter a company name and project title.');
+            S.P.push({ id: ++S.seq, owner: S.user.e, client: c, title: t, desc: g('nr-d'), feat: g('nr-f'), due: g('nr-e'), budget: +g('nr-b') || 0, status: 'Requested', ms: [], staff: [], ch: [], date: day(new Date()) }); closeM(); say('Request submitted. We will prepare your proposal and it will appear here.')
+        }
+        function cList() {
+            const L = own(S.user).reverse(), need = L.filter(p => p.status == 'Proposal sent' || p.ch.some(c => c.st == 'Awaiting client')), out = L.filter(p => p.ref).reduce((a, p) => a + total(p) - p.paid, 0);
+            return stats([['Total requests', L.length], ['Active projects', L.filter(p => p.status == 'Active').length], ['Waiting for you', need.length], ['Balance outstanding', RM(out)]]) +
+                (need.length ? `<section class="cd"><h2>Needs your attention</h2>${need.map(p => `<div class="ms"><span><b>${esc(p.title)}</b><br><span class="sub">${p.status == 'Proposal sent' ? 'Proposal ready. Reply by ' + p.prop.deadline : 'A change request needs your decision'}</span></span><a class="btn m" href="#client-project-${p.id}">Review</a></div>`).join('')}</section>` : '') +
+                `<section class="cd">${hd('All requests', '<button class="btn m" onclick="nrDlg()">New request</button>')}${tb(['Reference', 'Project', 'Status', 'Stage', 'Progress', '#Value', 'Requested'], L.map(p => lkRow('client-project-' + p.id, `<td>${p.ref || 'Pending'}</td><td><b>${esc(p.title)}</b></td><td>${B(p.status)}</td><td>${stl(p)}</td><td>${p.ref ? pb(p) : '–'}</td><td class="n">${RM(p.prop ? total(p) : p.budget)}</td><td>${p.date}</td>`)), 'You have no requests yet. Choose New request to start your first project.')}</section>`
+        }
+        function cDet(p) {
+            const pend = p.ch.some(c => c.st.startsWith('Awaiting')), can = p.ms.length && p.ms.every(m => m.done) && !pend;
+            const act = p.status == 'Proposal sent' ? `<button class="btn" onclick="Dc('Approve proposal','Pay the initial amount of ${RM(p.prop.cost * p.prop.init / 100)} to confirm the project and receive your reference number.','Pay and approve','payInit(${p.id})')">Approve and pay ${RM(p.prop.cost * p.prop.init / 100)}</button><button class="btn d" onclick="Dc('Decline proposal','This will cancel your request.','Decline request','decl(${p.id})')">Decline</button>` : '';
+            return pipe(p) + `<div class="g2"><section class="cd"><h2>Request details</h2>${info(p)}</section><section class="cd"><h2>Proposal</h2>${propView(p)}${act}</section></div>` + (p.ref ? `<div class="g2"><section class="cd"><h2>Progress</h2>${pb(p)}<p class="sub">${prog(p)}% complete. Scheduled to end ${p.prop.end}.</p>${msRows(p)}<h3>Project team</h3>${teamRows(p)}</section><section class="cd"><h2>Payments</h2><div class="ref ${p.fresh ? 'new' : ''}">${p.ref}</div>${money(p)}</section></div>
+ <section class="cd">${hd('Change requests', p.status == 'Active' ? `<button class="btn m" onclick="askChDlg(${p.id})">Request a change</button>` : '')}${chTable(p, 1)}</section>
+ ${comms(p)}${docs(p)}
+ <section class="cd">${hd('Acceptance and feedback', p.accepted ? `<button class="btn m s" onclick="recDlg(${p.id})">Completion record</button>` : '')}${!p.accepted ? `<p class="sub">${can ? 'Every milestone is done. You can confirm acceptance.' : 'Acceptance opens when every milestone is done and no change is waiting.'}</p><button class="btn" ${can ? '' : 'disabled'} onclick="Dc('Confirm acceptance','You are accepting the final system. Any outstanding payment will be calculated.','Confirm acceptance','accept(${p.id})')">Confirm acceptance</button>` : p.fb ? `<p><b>${p.rating} / 5</b></p><p>${esc(p.fb)}</p>` : `<button class="btn" onclick="fbDlg(${p.id})">Rate this project</button>`}</section>` : '')
+        }
+        function payInit(id) { const p = P0(id); p.paid = Math.round(p.prop.cost * p.prop.init) / 100; p.pay = [{ date: day(new Date()), type: 'Initial payment', amt: p.paid }]; p.status = 'Active'; p.fresh = true; p.ref = 'NT-' + new Date().getFullYear() + '-' + String(p.id).padStart(3, '0'); closeM(); say('Payment received. Your reference number is ' + p.ref + '.') }
+        function decl(id) { P0(id).status = 'Cancelled'; closeM(); say('Proposal declined. The request has been cancelled.') }
+        function chDlg(id, i) { const c = P0(id).ch[i]; D('Change request', esc(c.desc), `<dl class="dl"><dt>Extra cost</dt><dd>${RM(c.cost)}</dd><dt>Extra time</dt><dd>${c.days} days</dd><dt>Extra staff</dt><dd>${c.need}</dd></dl><button class="btn" onclick="chAns(${id},${i},1)">Approve and add ${RM(c.cost)}</button><button class="btn d" onclick="chAns(${id},${i},0)">Reject</button>`) }
+        function chAns(id, i, ok) { const p = P0(id), c = p.ch[i]; c.st = ok ? 'Approved' : 'Rejected'; if (ok && c.days) p.prop.end = add(p.prop.end, c.days); closeM(); say('Change request ' + c.st.toLowerCase() + '.') }
+        function accept(id) { const p = P0(id); p.accepted = day(new Date()); p.status = 'Completed'; release(p); closeM(); say('Acceptance confirmed. Thank you.') }
+        function fbDlg(id) { S.rt = 0; D('Rate your project', 'How was the quality, communication and delivery?', `<div class="st">${[1, 2, 3, 4, 5].map(n => `<button id="rt${n}" onclick="rt(${n})">${n}</button>`).join('')}</div><label>Comments</label><textarea id="fb-c"></textarea>`, 'Submit feedback', `sendFb(${id})`) }
+        function rt(n) { S.rt = n; for (let i = 1; i < 6; i++)$('rt' + i).className = i <= n ? 'on' : '' }
+        function sendFb(id) { if (!S.rt) return mErr('Choose a rating from 1 to 5.'); const p = P0(id); p.rating = S.rt; p.fb = g('fb-c') || 'No comment'; closeM(); say('Thank you for your feedback.') }
+        /* ---------- project manager ---------- */
+        function pList() {
+            const L = S.P.slice().reverse(), n = x => L.filter(p => p.status == x).length, need = L.filter(p => p.status == 'Requested');
+            return stats([['New requests', need.length], ['Proposals sent', n('Proposal sent')], ['Active projects', n('Active')], ['Completed', n('Completed')]]) +
+                (need.length ? `<section class="cd"><h2>Waiting for a proposal</h2>${need.map(p => `<div class="ms"><span><b>${esc(p.title)}</b><br><span class="sub">${esc(p.client)}, budget ${RM(p.budget)}</span></span><button class="btn m" onclick="propDlg(${p.id})">Prepare proposal</button></div>`).join('')}</section>` : '') +
+                `<section class="cd">${hd('All projects')}${tb(['Reference', 'Project', 'Client', 'Status', 'Stage', '#Team', 'Progress', '#Contract', ''], L.map(p => lkRow('project-project-' + p.id, `<td>${p.ref || 'Pending'}</td><td><b>${esc(p.title)}</b></td><td>${esc(p.client)}</td><td>${B(p.status)}</td><td>${stl(p)}</td><td class="n">${p.staff.length}</td><td>${p.ref ? pb(p) : '–'}</td><td class="n">${p.prop ? RM(total(p)) : '–'}</td><td>${p.status == 'Requested' || p.status == 'Proposal sent' ? `<button class="btn m s" onclick="event.stopPropagation();propDlg(${p.id})">${p.prop ? 'Edit proposal' : 'Prepare proposal'}</button>` : ''}</td>`)), 'No project requests have been submitted yet.')}</section>`
+        }
+        function pDet(p) {
+            const act = p.ref && p.status != 'Cancelled', op = p.status == 'Active';
+            return pipe(p) + `<div class="g2"><section class="cd"><h2>Request details</h2>${info(p)}</section><section class="cd">${hd('Proposal', p.status == 'Requested' || p.status == 'Proposal sent' ? `<button class="btn m" onclick="propDlg(${p.id})">${p.prop ? 'Edit' : 'Prepare'}</button>` : '')}${propView(p)}</section></div>` + (act ? `<div class="g2"><section class="cd">${hd('Milestones', op ? `<button class="btn m" onclick="msDlg(${p.id})">Add milestone</button>` : '')}${pb(p)}<p class="sub">${prog(p)}% complete</p>${msRows(p, op)}</section><section class="cd">${hd('Project team', op ? `<button class="btn m" onclick="staffDlg(${p.id})">Assign staff</button>` : '')}${teamRows(p, op)}<h3>Payments</h3>${money(p)}</section></div><section class="cd">${hd('Change requests', op ? `<button class="btn m" onclick="chgDlg(${p.id})">Raise change request</button>` : '')}${chTable(p, 0)}</section>${tasks(p)}${issues(p)}${comms(p)}${docs(p)}${p.accepted ? `<section class="cd">${hd('Completion', `<button class="btn m" onclick="recDlg(${p.id})">Completion record</button>`)}${p.rating ? `<p><b>${p.rating} / 5</b> ${esc(p.fb)}</p>` : '<p class="emp">No client feedback yet.</p>'}</section>` : ''}` : '')
+        }
+        function propDlg(id) { const p = P0(id), q = p.prop || {}; D(p.prop ? 'Edit proposal' : 'Prepare proposal', esc(p.title) + ' for ' + esc(p.client) + '. Budget ' + RM(p.budget) + '.', `<div class="row"><div><label>Cost (RM)</label><input id="pp-c" type="number" value="${q.cost || p.budget || ''}"></div><div><label>Reply within (days)</label><input id="pp-w" type="number" value="${S.cfg.reply}"></div><div><label>Start date</label><input id="pp-s" type="date" value="${q.start || add(new Date(), 14)}"></div><div><label>End date</label><input id="pp-e" type="date" value="${q.end || p.due || add(new Date(), 120)}"></div></div><label>Deliverables</label><textarea id="pp-d" placeholder="List what will be delivered">${esc(q.deliv || '')}</textarea><label>Terms and conditions</label><textarea id="pp-t">${esc(q.terms || S.cfg.init + '% initial payment, balance on acceptance. Changes are quoted separately.')}</textarea>`, p.prop ? 'Update and resend' : 'Send proposal', `savProp(${id})`, 1) }
+        function savProp(id) { const p = P0(id), c = +g('pp-c'); if (!c || !g('pp-s') || !g('pp-e')) return mErr('Enter the cost, start date and end date.'); p.prop = { init: S.cfg.init, cost: c, start: g('pp-s'), end: g('pp-e'), deliv: g('pp-d'), terms: g('pp-t'), deadline: add(new Date(), +g('pp-w') || S.cfg.reply) }; p.status = 'Proposal sent'; closeM(); say('Proposal sent to ' + p.client + '.') }
+        function msDlg(id) { D('Add milestone', '', `<label>Milestone</label><input id="ms-n" placeholder="e.g. Requirements sign-off"><label>Due date</label><input id="ms-d" type="date" value="${add(new Date(), 30)}">`, 'Add milestone', `addMs(${id})`) }
+        function addMs(id) { if (!g('ms-n')) return mErr('Name the milestone.'); P0(id).ms.push({ n: g('ms-n'), due: g('ms-d'), done: false }); closeM(); R() }
+        function tgl(id, i) { const m = P0(id).ms[i]; m.done = !m.done; R() }
+        function staffDlg(id) { const L = S.staff.map((s, i) => ({ s, i })).filter(o => o.s.a && (S.sk == 'All' || o.s.s == S.sk)); D('Assign staff', 'Only available staff are listed.', `<label>Skill</label><select onchange="S.sk=this.value;staffDlg(${id})">${['All', ...SK].map(k => `<option ${k == S.sk ? 'selected' : ''}>${k}</option>`).join('')}</select>` + tb(['Name', 'Skill', ''], L.map(o => `<tr><td>${esc(o.s.n)}</td><td>${o.s.s}</td><td><button class="btn m" onclick="assign(${id},${o.i})">Assign</button></td></tr>`), 'No available staff with this skill.'), 'Done', 'closeM()', 1) }
+        function assign(id, i) { const s = S.staff[i]; s.a = false; s.p = id; P0(id).staff.push(i); R(); staffDlg(id) }
+        function unassign(id, i) { const s = S.staff[i]; P0(id).staff = P0(id).staff.filter(x => x != i); s.a = true; s.p = null; R() }
+        function chgDlg(id, i) { const x = i == null ? null : P0(id).ch[i]; D(x ? 'Evaluate change request' : 'Raise change request', 'Evaluate the effect on cost, resources and time.', `<label>Description</label><input id="cg-x" value="${x ? esc(x.desc) : ''}"><div class="row"><div><label>Extra cost (RM)</label><input id="cg-c" type="number" placeholder="0"></div><div><label>Extra days</label><input id="cg-d" type="number" placeholder="0"></div></div><label>Extra staff needed</label><input id="cg-s" type="number" placeholder="0">`, 'Evaluate and submit', `addCh(${id},${x ? i : -1})`) }
+        function addCh(id, i) {
+            const p = P0(id), c = +g('cg-c') || 0, d = +g('cg-d') || 0, n = +g('cg-s') || 0; if (!g('cg-x')) return mErr('Describe the change.'); if (c < 0 || d < 0 || n < 0) return mErr('Values cannot be negative.');
+            const x = { desc: g('cg-x'), by: i < 0 ? S.user.n : p.ch[i].by, cost: c, days: d, need: n, st: c > 0 ? 'Awaiting client' : 'Approved', pct: Math.round(c / p.prop.cost * 100), ok: S.staff.filter(s => s.a).length >= n }; if (i < 0) p.ch.push(x); else p.ch[i] = x; if (!c && d) p.prop.end = add(p.prop.end, d); closeM(); say(c > 0 ? 'Change evaluated. The client must approve the extra payment.' : 'Change evaluated and approved automatically.')
+        }
+        function pTeam() {
+            const f = S.sk, L = S.staff.filter(s => f == 'All' || s.s == f);
+            return stats([['Staff', S.staff.length], ['Available', S.staff.filter(s => s.a).length], ['Assigned', S.staff.filter(s => s.p).length], ['On leave', S.staff.filter(s => s.lv).length]]) + `<section class="cd">${hd('Team directory', `<select style="width:auto" onchange="S.sk=this.value;R()">${['All', ...SK].map(k => `<option ${k == f ? 'selected' : ''}>${k}</option>`).join('')}</select>`)}${tb(['Name', 'Skill', 'Status', 'Assigned to'], L.map(s => { const p = s.p && P0(s.p); return `<tr><td>${esc(s.n)}</td><td>${s.s}</td><td>${s.a ? B('Available', 'ok') : s.lv ? B('On leave', 'er') : B('Assigned', 'wn')}</td><td>${p ? `<a href="#project-project-${p.id}">${p.ref}: ${esc(p.title)}</a>` : '–'}</td></tr>` }), 'No staff match this skill.')}</section>`
+        }
+        /* ---------- suppliers and admin ---------- */
+        function regDlg() { D('Register as a supplier', 'Submit your company details for review.', `<label>Company name</label><input id="rg-n" value="${esc(S.user.org || '')}"><div class="row"><div><label>Registration no.</label><input id="rg-r"></div><div><label>Service category</label><select id="rg-c"><option>Hosting</option><option>Software licences</option><option>Cybersecurity</option><option>Development tools</option><option>Consulting</option></select></div></div><label>Pricing (RM per unit)</label><input id="rg-p" type="number"><label>Documents provided</label><input id="rg-d" placeholder="e.g. SSM certificate, bank letter">`, 'Submit application', 'regSup()', 1) }
+        function regSup() { if (!g('rg-n') || !(+g('rg-p') > 0)) return mErr('Enter the company name and a rate above zero.'); S.sup.push({ id: S.sup.length + 1, n: g('rg-n'), reg: g('rg-r'), cat: g('rg-c'), rate: +g('rg-p'), docs: g('rg-d'), owner: S.user.e, date: day(new Date()), st: 'Pending' }); closeM(); say('Application submitted. You can join projects once it is approved.') }
+        function sApps() {
+            const L = S.sup.filter(x => x.owner == S.user.e), Ls = sLines().filter(l => l.s.owner == S.user.e), St = statements().filter(x => x.s.owner == S.user.e);
+            return stats([['Applications', L.length], ['Approved', L.filter(x => x.st == 'Approved').length], ['Pending review', L.filter(x => x.st == 'Pending').length], ['Services provided', Ls.length]]) + `<section class="cd">${hd('My applications', '<button class="btn m" onclick="regDlg()">Register supplier</button>')}${tb(['Company', 'Category', '#Rate per unit', 'Documents', 'Status', 'Submitted'], L.map(x => `<tr><td><b>${esc(x.n)}</b></td><td>${x.cat}</td><td class="n">${RM(x.rate)}</td><td>${esc(x.docs || '–')}</td><td>${B(x.st)}</td><td>${x.date || ''}</td></tr>`), 'You have not registered a supplier yet.')}</section><section class="cd"><h2>Monthly payment statements</h2>${tb(['Month', 'Company', '#Services', '#Net payable', 'Status', ''], St.map(x => `<tr><td>${monthName(x.m)}</td><td>${esc(x.s.n)}</td><td class="n">${x.lines.length}</td><td class="n">${RM(x.net)}</td><td>${B(x.st)}</td><td><button class="btn m s" onclick="stmDlg(${x.i},'${x.m}')">View</button></td></tr>`), 'No statements yet.')}</section><section class="cd"><h2>Services and payments</h2>${tb(['Project', 'Service', '#Units', '#Amount', '#Service charge', '#Net payable'], Ls.map(l => `<tr><td>${l.ref}</td><td>${esc(l.svc)}</td><td class="n">${l.u}</td><td class="n">${RM(l.a)}</td><td class="n">${RM(l.c)}</td><td class="n">${RM(l.net)}</td></tr>`), 'No services have been recorded for you yet.')}</section>`
+        }
+        function aSup() {
+            const n = x => S.sup.filter(s => s.st == x).length;
+            return stats([['Applications', S.sup.length], ['Pending review', n('Pending')], ['Approved', n('Approved')], ['Rejected', n('Rejected')]]) + `<section class="cd"><h2>Supplier applications</h2>${tb(['Company', 'Category', '#Rate', 'Documents', 'Status', 'Submitted', ''], S.sup.map((x, i) => `<tr><td><b>${esc(x.n)}</b></td><td>${x.cat}</td><td class="n">${RM(x.rate)}</td><td>${esc(x.docs || '–')}</td><td>${B(x.st)}</td><td>${x.date || ''}</td><td><button class="btn m ${x.st == 'Pending' ? '' : 's'}" onclick="revDlg(${i})">${x.st == 'Pending' ? 'Review' : 'View'}</button></td></tr>`), 'No supplier applications yet.')}</section>`
+        }
+        function revDlg(i) { const x = S.sup[i]; D(esc(x.n), 'Supplier application', `<dl class="dl"><dt>Status</dt><dd>${x.st}</dd><dt>Category</dt><dd>${x.cat}</dd><dt>Registration no.</dt><dd>${esc(x.reg || '–')}</dd><dt>Rate per unit</dt><dd>${RM(x.rate)}</dd><dt>Documents</dt><dd>${esc(x.docs || '–')}</dd><dt>Submitted</dt><dd>${x.date || ''}</dd>${x.ch != null ? `<dt>Service charge</dt><dd>${x.ch}%</dd>` : ''}</dl>` + (x.st == 'Pending' ? `<label>Service charge in partnership agreement (%)</label><input id="rv-c" type="number" value="${S.cfg.charge}"><button class="btn" onclick="supAns(${i},1)">Approve registration and agreement</button><button class="btn d" onclick="supAns(${i},0)">Reject</button>` : '')) }
+        function supAns(i, ok) { const x = S.sup[i]; if (ok) { const c = +g('rv-c'); if (!(c >= 0 && c < 100)) return mErr('Enter a service charge from 0 to 99.'); x.ch = c } x.st = ok ? 'Approved' : 'Rejected'; x.ag = day(new Date()); closeM(); say(x.n + ' ' + x.st.toLowerCase() + '.') }
+        function aSrv() { const Ls = sLines(); return stats([['Services recorded', Ls.length], ['Gross amount', RM(Ls.reduce((a, l) => a + l.a, 0))], ['Service charges', RM(Ls.reduce((a, l) => a + l.c, 0))]]) + `<section class="cd">${hd('Recorded services', '<button class="btn m" onclick="srvDlg()">Record service</button>')}${tb(['Supplier', 'Project', 'Service', '#Units', '#Rate', '#Amount'], Ls.map(l => `<tr><td>${esc(l.s.n)}</td><td>${l.ref}</td><td>${esc(l.svc)}</td><td class="n">${l.u}</td><td class="n">${RM(l.rate)}</td><td class="n">${RM(l.a)}</td></tr>`), 'No services have been recorded yet.')}</section>` }
+        function srvDlg() {
+            const ap = S.sup.map((x, i) => ({ x, i })).filter(o => o.x.st == 'Approved'), pj = S.P.filter(p => p.ref);
+            if (!ap.length || !pj.length) return D('Record service', '', `<p>You need at least one approved supplier and one confirmed project before recording a service.</p>`);
+            D('Record supplier service', '', `<label>Supplier</label><select id="sv-s">${ap.map(o => `<option value="${o.i}">${esc(o.x.n)}</option>`).join('')}</select><label>Project</label><select id="sv-p">${pj.map(p => `<option value="${p.id}">${p.ref}: ${esc(p.title)}</option>`).join('')}</select><div class="row"><div><label>Service</label><input id="sv-v" placeholder="e.g. Cloud hosting"></div><div><label>Units</label><input id="sv-u" type="number" placeholder="0"></div></div>`, 'Record service', 'logSv()')
+        }
+        function logSv() { const u = +g('sv-u'); if (!(u > 0)) return mErr('Enter the number of units.'); const s = S.sup[+g('sv-s')]; S.log.push({ s: +g('sv-s'), p: +g('sv-p'), svc: g('sv-v') || 'Service', u, rate: s.rate, ch: s.ch, date: day(new Date()) }); closeM(); say('Service recorded for the month-end statement.') }
+        /* ---------- finance ---------- */
+        function fPay() {
+            const L = S.P.filter(p => p.ref), con = L.reduce((a, p) => a + total(p), 0), pd = L.reduce((a, p) => a + p.paid, 0);
+            return stats([['Contracted', RM(con)], ['Received', RM(pd)], ['Outstanding', RM(con - pd)]]) + `<section class="cd"><h2>Project payments</h2>${tb(['Reference', 'Project', 'Client', 'Status', '#Contract', '#Paid', '#Outstanding', ''], L.map(p => { const o = total(p) - p.paid; return `<tr><td>${p.ref}</td><td>${esc(p.title)}</td><td>${esc(p.client)}</td><td>${B(p.status)}</td><td class="n">${RM(total(p))}</td><td class="n">${RM(p.paid)}</td><td class="n"><b>${RM(o)}</b></td><td>${p.accepted && o > 0 ? `<button class="btn m" onclick="Dc('Record final payment','Mark ${RM(o)} as received for ${p.ref}.','Record payment','settle(${p.id})')">Record payment</button>` : o <= 0 ? B('Settled', 'ok') : ''}</td></tr>` }), 'No confirmed projects yet.')}</section><section class="cd"><h2>Payment records</h2>${tb(['Date', 'Reference', 'Client', 'Type', '#Amount'], payments().map(x => `<tr><td>${x.date}</td><td>${x.p.ref}</td><td>${esc(x.p.client)}</td><td>${x.type}</td><td class="n">${RM(x.amt)}</td></tr>`), 'No payments recorded yet.')}</section>`
+        }
+        function settle(id) { const p = P0(id); (p.pay = p.pay || []).push({ date: day(new Date()), type: 'Final payment', amt: total(p) - p.paid }); p.paid = total(p); closeM(); say('Final payment recorded for ' + p.ref + '.') }
+        function fStm() {
+            const all = statements(), ms = [...new Set([day(new Date()).slice(0, 7), ...all.map(x => x.m)])].sort().reverse(); if (!ms.includes(S.mon)) S.mon = ms[1] || ms[0];
+            const L = all.filter(x => x.m == S.mon), T = k => L.reduce((a, x) => a + x[k], 0), lines = L.flatMap(x => x.lines);
+            return stats([['Services', lines.length], ['Gross amount', RM(T('a'))], ['Service charges', RM(T('c'))], ['Net payable', RM(T('net'))]]) + `<section class="cd">${hd('Payable by supplier', `<select style="width:auto" aria-label="Statement month" onchange="S.mon=this.value;R()">${ms.map(m => `<option value="${m}" ${m == S.mon ? 'selected' : ''}>${monthName(m)}</option>`).join('')}</select>`)}${tb(['Supplier', '#Services', '#Amount', '#Service charge', '#Net payable', 'Status', ''], L.map(x => `<tr><td>${esc(x.s.n)}</td><td class="n">${x.lines.length}</td><td class="n">${RM(x.a)}</td><td class="n">${RM(x.c)}</td><td class="n"><b>${RM(x.net)}</b></td><td>${B(x.st)}</td><td><button class="btn m s" onclick="stmDlg(${x.i},'${x.m}')">View</button> ${x.st == 'Awaiting payment' ? `<button class="btn m" onclick="paySup(${x.i},'${x.m}')">Mark paid</button>` : ''}</td></tr>`), 'No supplier services were recorded in this month.')}<p class="sub">A month can be paid after it ends.</p></section><section class="cd"><h2>Service lines</h2>${tb(['Supplier', 'Project', 'Service', '#Units', '#Rate', '#Amount'], lines.map(l => `<tr><td>${esc(l.s.n)}</td><td>${l.ref}</td><td>${esc(l.svc)}</td><td class="n">${l.u}</td><td class="n">${RM(l.rate)}</td><td class="n">${RM(l.a)}</td></tr>`), 'No lines to show.')}</section>`
+        }
+        const sLines = () => S.log.map(l => { const s = S.sup[l.s], a = l.rate * l.u, c = a * l.ch / 100; return { ...l, i: l.s, s, ref: S.P.find(p => p.id == l.p).ref, a, c, net: a - c } });
+        /* ---------- Dashboard ---------- */
+        function vDash() {
+            const P = S.P, rated = P.filter(p => p.rating), rev = P.reduce((a, p) => a + (p.paid || 0), 0), act = P.filter(p => p.ref), con = act.reduce((a, p) => a + total(p), 0), rec = con - act.reduce((a, p) => a + p.paid, 0), pay = statements().filter(x => x.st != 'Paid').reduce((a, x) => a + x.net, 0),
+            avg = rated.length ? (rated.reduce((a, p) => a + p.rating, 0) / rated.length).toFixed(1) : '–', cnt = s => P.filter(p => p.status == s).length, live = P.filter(p => p.status != 'Cancelled'), at = i => live.filter(p => stage(p) == i).length, pct = con ? Math.round(rev / con * 100) : 0;
+            return `<section class="cd lead" data-p="overview"><div class="big">${RM(rev)}</div><p>received from clients${con ? `, ${pct}% of the ${RM(con)} contracted` : ''}. ${RM(rec)} is still outstanding, and ${RM(pay)} is payable to suppliers.</p><div class="bar"><i style="width:${pct}%"></i></div></section>
+ <section class="cd" data-p="overview"><h2>Where projects are now</h2><ol class="pl">${STG.map((x, i) => `<li class="${at(i) ? 'd' : ''}"><b class="ct">${at(i)}</b>${x}</li>`).join('')}</ol>${cnt('Cancelled') ? `<p class="sub">${cnt('Cancelled')} proposal(s) cancelled.</p>` : ''}</section>
+ <div class="g2"><section class="cd" data-p="ratings"><h2>Client ratings</h2><div class="big">${avg}${rated.length ? '<span> / 5</span>' : ''}</div>${rated.map(p => `<div class="ms"><span>${p.ref}<br><span class="sub">${esc(p.fb || 'Awaiting comment')}</span></span><b>${p.rating} / 5</b></div>`).join('') || '<p class="emp">No ratings yet.</p>'}</section>
+ <section class="cd" data-p="overview"><h2>At a glance</h2><dl class="dl"><dt>Total requests</dt><dd>${P.length}</dd><dt>Active projects</dt><dd>${cnt('Active')}</dd><dt>Completed</dt><dd>${cnt('Completed')}</dd><dt>Staff assigned</dt><dd>${S.staff.filter(x => x.p).length} of ${S.staff.length}</dd><dt>Approved suppliers</dt><dd>${S.sup.filter(x => x.st == 'Approved').length}</dd></dl></section></div>`
+        }
+
+        const PW = 'novatech';
+        const ROLE = { client: { l: 'Client', t: 'Client' }, pm: { l: 'Project manager', t: 'Project' }, engineer: { l: 'Software engineer', t: 'Engineer' }, supplier: { l: 'Supplier', t: 'Supplier' }, admin: { l: 'Administrator', t: 'Admin' }, finance: { l: 'Finance officer', t: 'Finance' }, management: { l: 'Management', t: 'Dashboard' } };
+        const DESC = { client: 'Your requests, proposals, progress, messages, meetings and payments.', pm: 'Proposals, schedules, staffing, tasks and change requests across all projects.', engineer: 'Your assigned tasks and project work.', supplier: 'Your supplier applications, approvals and monthly statements.', admin: 'Users, access permissions, suppliers and system settings.', finance: 'Project payments, financial records and supplier payments.', management: 'Company performance and business reports.' };
+        const PG = { client: [['projects', 'My projects']], pm: [['projects', 'Projects'], ['team', 'Team']], engineer: [['tasks', 'My tasks'], ['projects', 'My projects']], supplier: [['applications', 'My company']], admin: [['users', 'Users'], ['access', 'Permissions'], ['suppliers', 'Suppliers'], ['services', 'Services'], ['settings', 'Settings']], finance: [['payments', 'Payments'], ['statements', 'Supplier statements']], management: [['overview', 'Overview'], ['ratings', 'Ratings'], ['report', 'Reports']] };
+        const LOCKED = ['users', 'access'];
+        const pagesOf = u => { const L = PG[u.r].filter(x => LOCKED.includes(x[0]) || !S.perm[u.r + ':' + x[0]]); return L };
+        const VW = { 'client:projects': cList, 'client:project': id => cDet(P0(id)), 'pm:projects': pList, 'pm:project': id => pDet(P0(id)), 'pm:team': pTeam, 'engineer:tasks': eTasks, 'engineer:projects': eList, 'engineer:project': id => eDet(P0(id)), 'supplier:applications': sApps, 'admin:users': aUsers, 'admin:access': aAccess, 'admin:suppliers': aSup, 'admin:services': aSrv, 'admin:settings': aSet, 'finance:payments': fPay, 'finance:statements': fStm, 'management:overview': vDash, 'management:ratings': vDash, 'management:report': vRep };
+        const A = (b, c) => `<svg viewBox="${b}" role="img" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${c}</svg>`, AM = '#f5b800';
+        const ART = {
+            hero: A('0 0 480 360', '<rect x="20" y="40" width="310" height="210" rx="12" fill="var(--sf)"/><path d="M20 82h310"/><circle cx="42" cy="61" r="5" fill="' + AM + '" stroke="none"/><circle cx="60" cy="61" r="5" fill="currentColor" stroke="none"/><circle cx="78" cy="61" r="5" fill="currentColor" opacity=".35" stroke="none"/><rect x="44" y="104" width="110" height="12" rx="3" fill="currentColor" stroke="none"/><rect x="44" y="126" width="72" height="8" rx="3" fill="currentColor" opacity=".3" stroke="none"/><rect x="190" y="104" width="116" height="62" rx="6"/><path d="M200 156l24-26 20 14 26-30 24 18"/><rect x="48" y="176" width="14" height="52" fill="currentColor" stroke="none"/><rect x="72" y="160" width="14" height="68" fill="' + AM + '" stroke="none"/><rect x="96" y="190" width="14" height="38" fill="currentColor" stroke="none"/><rect x="120" y="170" width="14" height="58" fill="currentColor" opacity=".35" stroke="none"/><rect x="350" y="100" width="108" height="220" rx="20" fill="var(--bg)"/><path d="M386 116h36"/><rect x="368" y="140" width="72" height="44" rx="6" fill="var(--sf)"/><rect x="368" y="198" width="72" height="10" rx="3" fill="currentColor" stroke="none"/><rect x="368" y="218" width="48" height="8" rx="3" fill="currentColor" opacity=".3" stroke="none"/><circle cx="404" cy="278" r="16" fill="' + AM + '"/><path d="M396 278l6 6 11-12"/><path d="M110 318a24 24 0 0 1 4-48 34 34 0 0 1 64 10 20 20 0 0 1-2 38z" fill="var(--sf)"/><path d="M226 300h70M226 322h44"/>'),
+            team: A('0 0 480 150', [0, 1, 2, 3, 4].map(i => `<g transform="translate(${24 + i * 92} 10)"><circle cx="34" cy="34" r="22" fill="${i == 2 ? AM : 'var(--sf)'}"/><path d="M0 120a34 34 0 0 1 68 0z" fill="${i == 2 ? AM : 'var(--sf)'}"/></g>`).join('')),
+            map: A('0 0 480 190', '<rect x="4" y="4" width="472" height="182" rx="12" fill="var(--sf)"/><path d="M4 70h472M4 130h472M110 4v182M250 4v182M370 4v182" opacity=".35"/><path d="M240 36a26 26 0 0 1 26 26c0 22-26 54-26 54s-26-32-26-54a26 26 0 0 1 26-26z" fill="' + AM + '"/><circle cx="240" cy="62" r="9" fill="var(--bg)"/>')
+        };
+        const IC = { web: '<rect x="6" y="10" width="36" height="26" rx="3"/><path d="M6 18h36M18 42h12M24 36v6"/>', mobile: '<rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 37h6"/>', cloud: '<path d="M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 4 7 7 0 0 1-1 14z"/>', link: '<circle cx="12" cy="24" r="6"/><circle cx="36" cy="12" r="6"/><circle cx="36" cy="36" r="6"/><path d="M17 21l13-7M17 27l13 7"/>', tool: '<circle cx="24" cy="24" r="7"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/>' };
+        const ic = k => `<svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+        const lk = (t, k) => '#' + t.toLowerCase() + '-' + k;
+        function fixCur() { const u = S.user; let L = S.P.filter(p => u.r == 'client' ? p.owner == u.e : p.status != 'Cancelled'); if (!L.some(p => p.id == S.cur)) S.cur = L.length ? L[0].id : null }
+        const SVC = [['Web application development', 'Responsive, secure web platforms built around your business processes, from customer portals to internal systems.'], ['Mobile application development', 'iOS and Android apps with clean interfaces, offline support and secure connections to your back end.'], ['Cloud-based solutions', 'Migration, hosting and scalable architecture, so your systems stay available as your business grows.'], ['System integration', 'We connect your existing software, databases and third-party services into one dependable workflow.'], ['Software maintenance', 'Fixes, updates and monitoring after launch, covered by clear service terms.']];
+        ['web', 'mobile', 'cloud', 'link', 'tool'].forEach((k, i) => SVC[i][2] = k);
+        const roles6 = [['Clients', 'Request projects, approve proposals and changes, and follow progress.'], ['Project managers', 'Prepare proposals, plan milestones, assign staff and evaluate changes.'], ['Team members', 'Update tasks, record progress, upload documents and report issues.'], ['Suppliers', 'Apply to join the network and track your approval.'], ['Administrators', 'Review supplier applications and record services.'], ['Finance', 'See completion records and month-end supplier statements.'], ['Management', 'Watch projects, revenue, payables and ratings on one dashboard.']];
+        const grid = a => `<div class="roles">${a.map(x => `<div>${x[2] ? ic(x[2]) : ''}<b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+        const cta = () => `<section class="cta"><h2>Ready to start your project?</h2><p>Create a free account to submit your request, or talk to our team first.</p><button class="btn" onclick="openM('up')">Create an account</button><a class="btn s" href="#contact">Contact us</a></section>`;
+        function vHome() {
+            const q = [['How do I request a project?', 'Create a client account, sign in and describe what you need. A project manager will prepare a proposal with the estimated cost, schedule, deliverables and terms.'], ['What happens if I don’t reply to a proposal?', 'Each proposal has a reply deadline. If it passes without a response, the request is cancelled automatically, and you can submit a new one at any time.'], ['When do I pay?', 'You make an initial payment when you approve the proposal. We then confirm the project and issue your unique reference number. Changes that need extra payment always wait for your approval.'], ['Can I follow progress?', 'Yes. Your portal shows each milestone, the project stage and any change requests, so you always know where things stand.'], ['How can my company become a supplier?', 'Create a supplier account and submit your company details, service categories, pricing and documents. Our administrators review the application and service agreement before you can join any project.']];
+            return `<section class="hero herog"><div><p class="tag"><span></span>NovaTech Solutions</p><h1>Digital solutions built around your business.</h1><p>We design and deliver web, mobile and cloud systems for growing companies, and you can request, approve and follow every project in one client portal.</p><button class="btn" onclick="openM('up')">Start a project</button><a class="btn s" href="#contact">Talk to us</a></div><div class="art">${ART.hero}</div></section>
+ <section class="cd"><h2>What we build</h2>${grid(SVC)}<a class="btn s m" style="margin-top:14px" href="#services">View all services</a></section>
+ <section class="cd"><h2>One portal for everyone involved</h2>${grid(roles6)}</section>
+ <section class="cd faq"><h2>Frequently asked questions</h2>${q.map(x => `<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</section>${cta()}`
+        }
+        function vServices() {
+            return `<section class="ph"><h1>Services</h1><p>From first idea to long-term support, our engineers, analysts, designers and testers work as one team.</p></section>
+ <section class="cd"><h2>What we offer</h2>${grid(SVC)}</section>
+ <section class="cd"><h2>Technology partners</h2><p class="sub" style="max-width:62ch">We work with vetted external suppliers for cloud hosting, software licences, cybersecurity solutions and specialised development tools. Every supplier is reviewed and signs a service agreement before joining a project.</p>${grid([['Cloud hosting', 'Scalable infrastructure for production and testing.'], ['Software licences', 'Commercial tools and platforms, managed for you.'], ['Cybersecurity', 'Protection, monitoring and security reviews.'], ['Development tools', 'Specialised tooling for design, testing and delivery.']])}</section>${cta()}`
+        }
+        function vAbout() {
+            return `<section class="ph"><h1>About NovaTech Solutions</h1><p>We are an information technology company that builds customised digital solutions for businesses, and we are growing quickly.</p></section>
+ <section class="cd"><h2>Our story</h2><p style="max-width:68ch">NovaTech started as a small web development studio in Kuala Lumpur in 2014. As more clients asked for mobile apps, cloud systems and long-term support, we grew into a full-service team. Today we run many projects at once with external partners, so we built this portal to keep clients, staff and suppliers on the same page.</p></section>
+ <section class="cd"><h2>Our team</h2>${grid([['Software engineers', 'Build and maintain every system we deliver.'], ['Business analysts', 'Turn your goals into clear requirements.'], ['Project managers', 'Plan schedules and keep milestones on track.'], ['UI/UX designers', 'Shape interfaces people enjoy using.'], ['Software testers', 'Check quality before anything reaches you.']])}</section>
+ <section class="cd"><h2>How we work</h2>${grid([['Open communication', 'Clients see progress and changes as they happen.'], ['Fair partnerships', 'Suppliers are approved up front and paid on clear terms.'], ['Quality first', 'Every deliverable is reviewed and accepted by you.']])}</section>${cta()}`
+        }
+        function vContact() {
+            return `<section class="ph"><h1>Contact us</h1><p>Tell us about your project or ask us a question. We usually reply within one business day.</p></section>
+ <div class="g2"><section class="cd"><h2>Get in touch</h2><div class="map" style="aspect-ratio:auto"><img src="data:image/webp;base64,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" width="525" height="455" alt="Map of Technology Park Malaysia in Bukit Jalil, Kuala Lumpur, with Jalan Jalil Perkasa 1 and nearby businesses marked" loading="lazy"></div><a class="btn s m" style="margin:10px 0 14px" href="https://www.google.com/maps/search/?api=1&query=Jalan%20Teknologi%203%2C%20Technology%20Park%20Malaysia%2C%2057000%20Kuala%20Lumpur" target="_blank" rel="noopener">Open in Google Maps</a><dl class="dl" style="grid-template-columns:auto 1fr;gap:0 18px"><dt>Address</dt><dd style="text-align:left;font-weight:400">Level 12, Menara NovaTech<br>Jalan Teknologi 3, Technology Park Malaysia<br>57000 Bukit Jalil, Kuala Lumpur</dd><dt>Phone</dt><dd style="text-align:left;font-weight:400">+60 3 5550 0123</dd><dt>Email</dt><dd style="text-align:left;font-weight:400">hello@novatech.example</dd><dt>Hours</dt><dd style="text-align:left;font-weight:400">Monday to Friday, 9:00 am to 6:00 pm</dd></dl></section>
+ <section class="cd" id="cform"><h2>Send a message</h2><label>Your name</label><input id="ct-n" autocomplete="name"><label>Email</label><input id="ct-e" type="email" autocomplete="email"><label>Topic</label><select id="ct-s"><option>New project</option><option>Existing project</option><option>Becoming a supplier</option><option>Other</option></select><label>Message</label><textarea id="ct-m"></textarea><p class="err" id="cerr" role="alert"></p><button class="btn" onclick="sendMsg()">Send message</button></section></div>`}
+        function sendMsg() { const n = g('ct-n'), e = g('ct-e'), m = g('ct-m'); if (!n || !/^\S+@\S+\.\S+$/.test(e) || !m) { $('cerr').textContent = 'Please enter your name, a valid email and a message.'; return } $('cform').innerHTML = `<h2>Message sent</h2><p>Thank you, ${esc(n)}. Our team will reply to ${esc(e)} within one business day.</p>` }
+        const PUB = ['home', 'services', 'about', 'contact'];
+        function foot() {
+            const cp = '<p class="cp">© 2026 NovaTech Solutions. All rights reserved.</p>';
+            if (S.user) return `<div class="wrap">${cp}</div>`;
+            return `<div class="wrap"><div class="fg"><div><b>NovaTech Solutions</b><p>Customised web, mobile and cloud solutions for growing businesses.</p></div><div><b>Company</b><a href="#about">About us</a><a href="#services">Services</a><a href="#contact">Contact</a></div><div><b>Portal</b><a href="#home" onclick="openM('in');return false">Sign in</a><a href="#home" onclick="openM('up');return false">Sign up</a></div><div><b>Contact</b><p>Level 12, Menara NovaTech<br>Jalan Teknologi 3, Bukit Jalil<br>57000 Kuala Lumpur<br>+60 3 5550 0123<br>hello@novatech.example</p></div></div>${cp}</div>`
+        }
+        function openM(k, m) {
+            const up = k == 'up'; $('modal').hidden = false;
+            $('modal').innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="${up ? 'Create account' : 'Sign in'}"><button class="x" aria-label="Close" onclick="closeM()">×</button><h2>${up ? 'Create your account' : 'Welcome back'}</h2><p class="sub">${up ? 'Join NovaTech to request projects or become a supplier.' : 'Sign in to your NovaTech account.'}</p>` +
+                (up ? `<label>Full name</label><input id="su-n" autocomplete="name"><label>Company name</label><input id="su-o" autocomplete="organization"><label>Email</label><input id="su-e" type="email" autocomplete="email"><label>Password</label><input id="su-p" type="password" autocomplete="new-password" placeholder="At least 6 characters"><label>I am a</label><select id="su-r"><option value="client">Client looking for a project</option><option value="supplier">Supplier offering services</option></select><p class="err" id="merr" role="alert"></p><button class="btn" onclick="signUp()">Create account</button><p class="alt">Already have an account? <button onclick="openM('in')">Sign in</button></p>`
+                    : `<label>Email</label><input id="mi-e" type="email" autocomplete="username"><label>Password</label><input id="mi-p" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')signIn()"><p class="err" id="merr" role="alert"></p><button class="btn" onclick="signIn()">Sign in</button><p class="alt">New to NovaTech? <button onclick="openM('up')">Create an account</button></p><h3 style="margin:18px 0 6px">Demo: sign in as</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ACC.filter(a => a.e != 'client@orchid.example').map(a => `<button class="btn s m" style="margin:0;width:100%" onclick="demo('${a.e}')">${ROLE[a.r].l}</button>`).join('')}</div><p class="alt"><button onclick="reset()">Reset demo data</button></p>`) + `</div>`;
+            if (m) mErr(m); setTimeout(() => { const i = $('modal').querySelector('input'); i && i.focus() }, 30)
+        }
+        function closeM() { $('modal').hidden = true; $('modal').innerHTML = '' }
+        function mErr(t) { const e = $('merr'); if (e) e.textContent = t }
+        function enter(a) { closeM(); S.user = a; S.cur = null; S.toast = ''; S.h = ''; location.hash = 'home'; route() }
+        function signIn() { const e = g('mi-e').toLowerCase(), a = allAcc().find(x => x.e == e && (x.p || PW) == $('mi-p').value); if (!a) return mErr('Incorrect email or password.'); if (a.off) return mErr('This account is disabled. Contact your administrator.'); enter(a) }
+        function demo(e) { const a = allAcc().find(x => x.e == e); if (a.off) return mErr('This account is disabled.'); enter(a) }
+        function signUp() {
+            const n = g('su-n'), o = g('su-o'), e = g('su-e').toLowerCase(), p = $('su-p').value, r = g('su-r');
+            if (!n || !o || !e || !p) return mErr('Please fill in every field.'); if (!/^\S+@\S+\.\S+$/.test(e)) return mErr('Enter a valid email address.'); if (p.length < 6) return mErr('Use a password with at least 6 characters.');
+            if (ACC.concat(S.users).some(x => x.e == e)) return mErr('An account with this email already exists.');
+            const a = { e, n, r, org: o, p }; S.users.push(a); enter(a)
+        }
+        function signOut() { S.user = null; S.cur = null; S.h = ''; location.hash = 'home'; route() }
+        function route() {
+            const h = location.hash.slice(1) || 'home', [r, k, i] = h.split('-'), u = S.user, t = TABS.find(x => x.toLowerCase() == r);
+            if (h != S.h) { S.h = h; S.toast = S.fl || ''; S.bad = 0; S.fl = ''; scrollTo(0, 0) }
+            if (!u) { S.tab = 'Home'; S.pub = PUB.includes(h) ? h : 'home'; if (t) { S.h = 'home'; location.hash = 'home'; R(); openM('in', 'Please sign in to continue.'); return } return R() }
+            const pg = pagesOf(u), q = P0(+i), pj = k == 'project' && q && pg.some(x => x[0] == 'projects') && (u.r == 'pm' || (u.r == 'client' && q.owner == u.e) || (u.r == 'engineer' && q.ref && q.staff.includes(u.si)));
+            if (!pg.length) { S.tab = t; $('nav').innerHTML = ''; $('top').innerHTML = ''; $('app').innerHTML = '<p class="emp">Your role has no pages enabled. Contact your administrator.</p>'; $('who').innerHTML = '<button class="btn s m" onclick="signOut()">Sign out</button>'; return }
+            if (!t || ROLE[u.r].t != t || !(pg.some(x => x[0] == k) || pj)) { if (t) S.fl = 'You don’t have access to that page.'; location.hash = lk(ROLE[u.r].t, pg[0][0]); return }
+            S.tab = t; S.pg = k; S.pid = pj ? +i : 0; R()
+        }
+        function R() {
+            $('ft').innerHTML = foot(); S.P.forEach(p => { if (p.status == 'Proposal sent' && p.prop && new Date(p.prop.deadline + 'T23:59:59') < new Date()) p.status = 'Cancelled' });
+            const u = S.user, T = S.tab, toast = S.toast ? `<div class="toast ${S.bad ? 'bad' : ''}" role="status">${esc(S.toast)}</div>` : '';
+            if (!u || T == 'Home') { $('nav').innerHTML = [['home', 'Home'], ['services', 'Services'], ['about', 'About us'], ['contact', 'Contact']].map(x => `<a href="#${x[0]}" class="${(S.pub || 'home') == x[0] ? 'on' : ''}">${x[1]}</a>`).join(''); $('who').innerHTML = `<button class="btn s m" onclick="openM('in')">Sign in</button><button class="btn m" onclick="openM('up')">Sign up</button>`; $('top').innerHTML = ''; $('app').innerHTML = toast + ({ home: vHome, services: vServices, about: vAbout, contact: vContact }[S.pub || 'home'])(); save(); return }
+            const pg = pagesOf(u), det = S.pid && S.pg == 'project', p = det ? P0(S.pid) : null, pl = pg.find(x => x[0] == S.pg), v = VW[u.r + ':' + S.pg](S.pid);
+            $('nav').innerHTML = pg.map(x => `<a href="${lk(T, x[0])}" class="${x[0] == S.pg || (det && x[0] == 'projects') ? 'on' : ''}">${x[1]}</a>`).join('');
+            $('who').innerHTML = `<span>${esc(u.n)}, ${ROLE[u.r].l}</span><button class="btn s m" onclick="signOut()">Sign out</button>`;
+            $('top').innerHTML = det ? `<a class="back" href="${lk(T, 'projects')}">← ${u.r == 'pm' ? 'All projects' : 'My projects'}</a><h1>${esc(p.title)}</h1><p class="sub">${p.ref || 'Reference pending'}, ${esc(p.client)} ${B(p.status)}</p>` : `<p class="crumb">${ROLE[u.r].l}</p><h1>${pl[1]}</h1><p class="sub">${DESC[u.r]}</p>`;
+            $('app').innerHTML = toast + v; $('app').querySelectorAll('[data-p]').forEach(e => e.hidden = !e.dataset.p.split(' ').includes(S.pg)); S.P.forEach(x => x.fresh = false); save()
+        }
+
+        /* ---------- helpers for the added modules ---------- */
+        const monthName = m => new Date(m + '-15').toLocaleString('en-MY', { month: 'long', year: 'numeric' });
+        const opts = (a, sel) => a.map(x => `<option ${x == sel ? 'selected' : ''}>${x}</option>`).join('');
+        const release = p => p.staff.forEach(i => { const s = S.staff[i]; if (s.p == p.id) { s.p = null; s.a = !s.lv } });
+        const payments = () => S.P.flatMap(p => (p.pay || []).map(x => ({ ...x, p }))).sort((a, b) => b.date.localeCompare(a.date));
+        function statements() {
+            const G = {}, now = day(new Date()).slice(0, 7);
+            sLines().forEach(l => { const m = l.date.slice(0, 7), k = l.i + '|' + m, x = G[k] = G[k] || { i: l.i, s: l.s, m, lines: [], a: 0, c: 0, net: 0 }; x.lines.push(l); x.a += l.a; x.c += l.c; x.net += l.net });
+            return Object.entries(G).map(([k, x]) => ({ ...x, st: S.stm[k] ? 'Paid' : x.m < now ? 'Awaiting payment' : 'Month open' })).sort((a, b) => b.m.localeCompare(a.m));
+        }
+        const printBtn = `<button class="btn s" onclick="window.print()">Print or save as PDF</button>`;
+        function stmDlg(i, m) { const x = statements().find(y => y.i == i && y.m == m); D('Payment statement', `${esc(x.s.n)}, ${monthName(m)}`, tb(['Project', 'Service', '#Units', '#Amount', '#Charge', '#Net'], x.lines.map(l => `<tr><td>${l.ref}</td><td>${esc(l.svc)}</td><td class="n">${l.u}</td><td class="n">${RM(l.a)}</td><td class="n">${RM(l.c)}</td><td class="n">${RM(l.net)}</td></tr>`), '') + `<dl class="dl"><dt>Net payable</dt><dd>${RM(x.net)}</dd><dt>Status</dt><dd>${x.st}${S.stm[i + '|' + m] ? ' on ' + S.stm[i + '|' + m] : ''}</dd></dl>` + printBtn, '', '', 1) }
+        function paySup(i, m) { S.stm[i + '|' + m] = day(new Date()); say('Supplier payment recorded.') }
+        function recDlg(id) { const p = P0(id); D('Project completion record', p.ref, `<dl class="dl"><dt>Project</dt><dd>${esc(p.title)}</dd><dt>Client</dt><dd>${esc(p.client)}</dd><dt>Accepted on</dt><dd>${p.accepted}</dd><dt>Milestones completed</dt><dd>${p.ms.filter(m => m.done).length} of ${p.ms.length}</dd></dl>${money(p)}<p class="sub">Rating: ${p.rating ? p.rating + ' / 5' : 'not given yet'}</p>` + printBtn, '', '', 1) }
+
+        /* ---------- tasks, issues, documents, communication ---------- */
+        const mine = () => S.user.si;
+        function tasks(p) {
+            const pm = S.user.r == 'pm', op = p.status == 'Active';
+            return `<section class="cd">${hd('Tasks', pm && op ? `<button class="btn m" onclick="taskDlg(${p.id})">Assign task</button>` : '')}${tb(['Task', 'Assigned to', 'Due', 'Status', '#Done', ''], (p.tasks || []).map((t, i) => `<tr><td>${esc(t.n)}${t.note ? `<br><span class="sub">${esc(t.note)}</span>` : ''}</td><td>${esc(S.staff[t.who].n)}</td><td>${t.due || '–'}</td><td>${B(t.st)}</td><td class="n">${t.pct}%</td><td>${op && t.who === mine() && S.user.r == 'engineer' ? `<button class="btn m" onclick="updDlg(${p.id},${i})">Update</button>` : ''}</td></tr>`), 'No tasks assigned yet.')}</section>`
+        }
+        function taskDlg(id) { const p = P0(id); if (!p.staff.length) return D('Assign task', '', '<p>Assign staff to the project first.</p>'); D('Assign task', esc(p.title), `<label>Task</label><input id="tk-n"><label>Team member</label><select id="tk-w">${p.staff.map(i => `<option value="${i}">${esc(S.staff[i].n)} (${S.staff[i].s})</option>`).join('')}</select><label>Due date</label><input id="tk-d" type="date" value="${add(new Date(), 14)}">`, 'Assign task', `addTask(${id})`) }
+        function addTask(id) { if (!g('tk-n')) return mErr('Name the task.'); const p = P0(id); (p.tasks = p.tasks || []).push({ n: g('tk-n'), who: +g('tk-w'), due: g('tk-d'), st: 'To do', pct: 0, note: '' }); closeM(); say('Task assigned.') }
+        function updDlg(id, i) { const t = P0(id).tasks[i]; D('Update progress', esc(t.n), `<label>Status</label><select id="up-s">${opts(['To do', 'In progress', 'Done'], t.st)}</select><label>Percent complete</label><input id="up-p" type="number" min="0" max="100" value="${t.pct}"><label>Progress note</label><textarea id="up-n">${esc(t.note)}</textarea>`, 'Save progress', `saveTask(${id},${i})`) }
+        function saveTask(id, i) { const t = P0(id).tasks[i], st = g('up-s'); let n = Math.max(0, Math.min(100, +g('up-p') || 0)); if (st == 'Done') n = 100; if (st == 'To do') n = 0; if (st == 'In progress' && n == 100) n = 90; t.st = st; t.pct = n; t.note = g('up-n'); closeM(); say('Progress saved.') }
+        function issues(p) {
+            return `<section class="cd">${hd('Issues', p.status == 'Active' ? `<button class="btn m" onclick="issDlg(${p.id})">Report issue</button>` : '')}${tb(['Issue', 'Reported by', 'Date', 'Status', ''], (p.issues || []).map((x, i) => `<tr><td>${esc(x.t)}</td><td>${esc(x.by)}</td><td>${x.date}</td><td>${B(x.st)}</td><td>${x.st == 'Open' ? `<button class="btn m s" onclick="fixIss(${p.id},${i})">Resolve</button>` : ''}</td></tr>`), 'No issues reported.')}</section>`
+        }
+        function issDlg(id) { D('Report an issue', '', '<label>What is wrong?</label><textarea id="is-t"></textarea>', 'Report issue', `addIss(${id})`) }
+        function addIss(id) { if (!g('is-t')) return mErr('Describe the issue.'); const p = P0(id); (p.issues = p.issues || []).push({ t: g('is-t'), by: S.user.n, date: day(new Date()), st: 'Open' }); closeM(); say('Issue reported.') }
+        function fixIss(id, i) { P0(id).issues[i].st = 'Resolved'; say('Issue resolved.') }
+        function docs(p) {
+            return `<section class="cd">${hd('Documents', p.status == 'Active' ? `<button class="btn m" onclick="docDlg(${p.id})">Upload document</button>` : '')}${tb(['File', 'Uploaded by', 'Date'], (p.docs || []).map(x => `<tr><td>${esc(x.n)}</td><td>${esc(x.by)}</td><td>${x.date}</td></tr>`), 'No documents yet.')}</section>`
+        }
+        function docDlg(id) { D('Upload document', 'This prototype records the file name only.', '<label>File</label><input id="dc-f" type="file">', 'Upload', `addDoc(${id})`) }
+        function addDoc(id) { const f = $('dc-f').files[0]; if (!f) return mErr('Choose a file.'); const p = P0(id); (p.docs = p.docs || []).push({ n: f.name, by: S.user.n, date: day(new Date()) }); closeM(); say('Document added.') }
+        function comms(p) {
+            const op = p.status == 'Active', staff = S.user.r != 'client';
+            return `<div class="g2"><section class="cd">${hd('Messages and comments', op ? `<button class="btn m" onclick="msgDlg(${p.id})">New message</button>` : '')}${(p.msgs || []).map(m => `<div class="ms"><span><b>${esc(m.by)}</b> <span class="sub">${m.role}, ${m.date}, ${m.type}</span><br>${esc(m.text)}</span></div>`).join('') || '<p class="emp">No messages yet.</p>'}</section><section class="cd">${hd('Online meetings', op ? `<button class="btn m" onclick="meetDlg(${p.id})">Schedule meeting</button>` : '')}${(p.meets || []).map((m, i) => `<div class="ms"><span><b>${m.date} at ${m.time}</b><br><span class="sub">With ${esc(m.who)}</span><br>Agenda: ${esc(m.agenda)}<br><span class="sub">Outcome: ${esc(m.outcome || 'not recorded yet')}</span></span>${staff && !m.outcome ? `<button class="btn m s" onclick="outDlg(${p.id},${i})">Record outcome</button>` : ''}</div>`).join('') || '<p class="emp">No meetings scheduled.</p>'}</section></div>`
+        }
+        function msgDlg(id) { D('New message', 'Visible to the client and the project team.', `<label>Type</label><select id="mg-y">${opts(['Message', 'Comment', 'Additional requirement'])}</select><label>Text</label><textarea id="mg-t"></textarea>`, 'Send', `addMsg(${id})`) }
+        function addMsg(id) { if (!g('mg-t')) return mErr('Write a message.'); const p = P0(id); (p.msgs = p.msgs || []).push({ by: S.user.n, role: ROLE[S.user.r].l, type: g('mg-y'), text: g('mg-t'), date: day(new Date()) }); closeM(); say('Message sent.') }
+        function meetDlg(id) { const p = P0(id), who = [p.client, 'Farid Hassan', ...p.staff.map(i => S.staff[i].n)].join(', '); D('Schedule online meeting', esc(p.title), `<div class="row"><div><label>Date</label><input id="mt-d" type="date" value="${add(new Date(), 3)}"></div><div><label>Time</label><input id="mt-t" type="time" value="10:00"></div></div><label>Participants</label><input id="mt-w" value="${esc(who)}"><label>Agenda</label><textarea id="mt-a"></textarea>`, 'Schedule', `addMeet(${id})`) }
+        function addMeet(id) { if (!g('mt-d') || !g('mt-t') || !g('mt-w') || !g('mt-a')) return mErr('Fill in every field.'); const p = P0(id); (p.meets = p.meets || []).push({ date: g('mt-d'), time: g('mt-t'), who: g('mt-w'), agenda: g('mt-a'), outcome: '' }); closeM(); say('Meeting scheduled.') }
+        function outDlg(id, i) { D('Meeting outcome', esc(P0(id).meets[i].agenda), '<label>What was decided?</label><textarea id="mt-o"></textarea>', 'Save outcome', `saveOut(${id},${i})`) }
+        function saveOut(id, i) { if (!g('mt-o')) return mErr('Enter the outcome.'); P0(id).meets[i].outcome = g('mt-o'); closeM(); say('Outcome recorded.') }
+        function askChDlg(id) { D('Request a change', 'The project manager will evaluate cost, resources and time.', '<label>What should change?</label><textarea id="ac-x"></textarea>', 'Submit request', `askCh(${id})`) }
+        function askCh(id) { if (!g('ac-x')) return mErr('Describe the change.'); P0(id).ch.push({ desc: g('ac-x'), by: S.user.n, cost: 0, days: 0, need: 0, pct: 0, ok: true, st: 'Awaiting evaluation' }); closeM(); say('Change request sent for evaluation.') }
+
+        /* ---------- software engineer ---------- */
+        const myProjects = () => S.P.filter(p => p.ref && p.staff.includes(mine()));
+        function eTasks() {
+            const L = myProjects().flatMap(p => (p.tasks || []).map((t, i) => ({ t, i, p })).filter(o => o.t.who === mine()));
+            return stats([['My tasks', L.length], ['To do', L.filter(o => o.t.st == 'To do').length], ['In progress', L.filter(o => o.t.st == 'In progress').length], ['Done', L.filter(o => o.t.st == 'Done').length]]) + `<section class="cd"><h2>Assigned tasks</h2>${tb(['Task', 'Project', 'Due', 'Status', '#Done', ''], L.map(o => `<tr><td>${esc(o.t.n)}</td><td><a href="#engineer-project-${o.p.id}">${esc(o.p.title)}</a></td><td>${o.t.due || '–'}</td><td>${B(o.t.st)}</td><td class="n">${o.t.pct}%</td><td>${o.p.status == 'Active' ? `<button class="btn m" onclick="updDlg(${o.p.id},${o.i})">Update</button>` : ''}</td></tr>`), 'You have no tasks yet.')}</section>`
+        }
+        function eList() { return `<section class="cd"><h2>Projects you are on</h2>${tb(['Reference', 'Project', 'Client', 'Status', 'Progress'], myProjects().map(p => lkRow('engineer-project-' + p.id, `<td>${p.ref}</td><td><b>${esc(p.title)}</b></td><td>${esc(p.client)}</td><td>${B(p.status)}</td><td>${pb(p)}</td>`)), 'You are not assigned to a project yet.')}</section>` }
+        function eDet(p) { return `<div class="g2"><section class="cd"><h2>Requirements</h2>${info(p)}</section><section class="cd"><h2>Milestones</h2>${pb(p)}<p class="sub">${prog(p)}% complete</p>${msRows(p)}</section></div>${tasks(p)}${issues(p)}<section class="cd">${hd('Change requests', p.status == 'Active' ? `<button class="btn m" onclick="askChDlg(${p.id})">Create change request</button>` : '')}${chTable(p, 0)}</section>${comms(p)}${docs(p)}` }
+
+        /* ---------- administrator ---------- */
+        function aUsers() {
+            const L = allAcc();
+            return stats([['Users', L.length], ['Active', L.filter(a => !a.off).length], ['Disabled', L.filter(a => a.off).length]]) + `<section class="cd">${hd('User accounts', '<button class="btn m" onclick="userDlg(-1)">Add user</button>')}${tb(['Name', 'Email', 'Role', 'Status', ''], L.map((a, i) => `<tr><td>${esc(a.n)}</td><td>${esc(a.e)}</td><td>${ROLE[a.r].l}</td><td>${a.off ? B('Disabled') : B('Active', 'ok')}</td><td><button class="btn m s" onclick="userDlg(${i})">Edit</button> ${a.e == S.user.e ? '' : `<button class="btn m ${a.off ? 's' : 'd'}" onclick="togUser(${i})">${a.off ? 'Enable' : 'Disable'}</button>`}</td></tr>`), '')}</section>`
+        }
+        function userDlg(i) { const a = i < 0 ? { n: '', e: '', r: 'client', org: '' } : allAcc()[i], self = a.e == S.user.e; D(i < 0 ? 'Add user' : 'Edit user', i < 0 ? 'New users sign in with the password novatech.' : esc(a.e), `<label>Full name</label><input id="us-n" value="${esc(a.n)}">${i < 0 ? '<label>Email</label><input id="us-e" type="email">' : ''}<label>Company (clients and suppliers)</label><input id="us-o" value="${esc(a.org || '')}"><label>Role</label><select id="us-r" ${self ? 'disabled' : ''}>${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k == a.r ? 'selected' : ''}>${v.l}</option>`).join('')}</select>`, 'Save user', `saveUser(${i})`) }
+        function saveUser(i) {
+            const n = g('us-n'), r = g('us-r'), o = g('us-o'); if (!n) return mErr('Enter the name.');
+            let a = i < 0 ? null : allAcc()[i];
+            if (!a) { const e = g('us-e').toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) return mErr('Enter a valid email address.'); if (allAcc().some(x => x.e == e)) return mErr('That email is already used.'); a = { e, n, r, org: o }; S.users.push(a) }
+            const ch = { ...S.ov[a.e], n, r, org: o };
+            if (r == 'engineer' && a.si == null && ch.si == null) { ch.si = S.staff.length; S.staff.push({ n, s: 'Developer', a: true, p: null, lv: false }) }
+            S.ov[a.e] = ch; if (a.e == S.user.e) S.user = allAcc().find(x => x.e == a.e); closeM(); say('User saved.')
+        }
+        function togUser(i) { const a = allAcc()[i]; S.ov[a.e] = { ...S.ov[a.e], off: !a.off }; say(a.n + (a.off ? ' enabled.' : ' disabled.')) }
+        function aAccess() {
+            return `<section class="cd"><h2>Access permissions</h2><p class="sub">Choose which pages each role can open. User and permission pages stay with the administrator.</p>${tb(['Role', 'Pages'], Object.keys(PG).map(r => `<tr><td>${ROLE[r].l}</td><td>${PG[r].map(x => `<label style="display:inline-flex;gap:6px;margin:0 18px 0 0;font-size:15px"><input type="checkbox" style="width:auto" ${LOCKED.includes(x[0]) ? 'checked disabled' : S.perm[r + ':' + x[0]] ? '' : 'checked'} onchange="S.perm['${r}:${x[0]}']=!this.checked;say('Permissions updated.')">${x[1]}</label>`).join('')}</td></tr>`), '')}</section>`
+        }
+        function aSet() { const c = S.cfg; return `<section class="cd" style="max-width:520px"><h2>System settings</h2><label>Initial payment (%)</label><input id="cf-i" type="number" value="${c.init}"><label>Default service charge for new suppliers (%)</label><input id="cf-c" type="number" value="${c.charge}"><label>Days a client has to reply to a proposal</label><input id="cf-r" type="number" value="${c.reply}"><button class="btn" onclick="saveCfg()">Save settings</button><p class="sub">Changes apply to new proposals and supplier approvals.</p></section>` }
+        function saveCfg() { const i = +g('cf-i'), c = +g('cf-c'), r = +g('cf-r'); if (!(i > 0 && i <= 100 && c >= 0 && c < 100 && r >= 1)) { S.toast = 'Check the values: payment 1 to 100, charge 0 to 99, at least 1 day.'; S.bad = 1; return R() } S.cfg = { init: i, charge: c, reply: Math.round(r) }; say('Settings saved.') }
+
+        /* ---------- management reports ---------- */
+        const RT = ['Project report', 'Financial report', 'Supplier report', 'Feedback report'];
+        function repData() {
+            const f = S.rf || '', t = S.rtTo || '9999', within = d => d && d >= f && d <= t, k = S.rk || RT[0];
+            if (k == RT[1]) return [['Date', 'Reference', 'Client', 'Type', 'Amount (RM)'], payments().filter(x => within(x.date)).map(x => [x.date, x.p.ref, x.p.client, x.type, x.amt.toFixed(2)])];
+            if (k == RT[2]) return [['Date', 'Supplier', 'Project', 'Service', 'Net payable (RM)'], sLines().filter(x => within(x.date)).map(x => [x.date, x.s.n, x.ref, x.svc, x.net.toFixed(2)])];
+            if (k == RT[3]) return [['Accepted on', 'Reference', 'Client', 'Rating', 'Comment'], S.P.filter(p => p.rating && within(p.accepted)).map(p => [p.accepted, p.ref, p.client, p.rating + ' / 5', p.fb])];
+            return [['Requested', 'Reference', 'Client', 'Project', 'Status', 'Progress', 'Contract (RM)'], S.P.filter(p => within(p.date)).map(p => [p.date, p.ref || '–', p.client, p.title, p.status, p.ref ? prog(p) + '%' : '–', p.prop ? total(p).toFixed(2) : '–'])];
+        }
+        function vRep() {
+            const [head, rows] = repData(), sum = head.findIndex(x => /\(RM\)/.test(x));
+            return `<section class="cd"><h2>Generate a report</h2><div class="row"><div><label>Report type</label><select id="rp-k">${opts(RT, S.rk)}</select></div><div></div><div><label>From</label><input id="rp-f" type="date" value="${S.rf || ''}"></div><div><label>To</label><input id="rp-t" type="date" value="${S.rtTo || ''}"></div></div><button class="btn" onclick="S.rk=g('rp-k');S.rf=g('rp-f');S.rtTo=g('rp-t');R()">Generate</button><button class="btn s" onclick="csv()">Export to CSV</button><button class="btn s" onclick="window.print()">Print or save as PDF</button></section><section class="cd"><h2>${S.rk || RT[0]}</h2><p class="sub">${rows.length} record(s)${sum > -1 ? ', total ' + RM(rows.reduce((a, r) => a + (+r[sum] || 0), 0)) : ''}</p>${tb(head, rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`), 'No records in this period.')}</section>`
+        }
+        function csv() { S.rk = g('rp-k'); S.rf = g('rp-f'); S.rtTo = g('rp-t'); const [head, rows] = repData(), q = c => '"' + String(c).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = S.rk.replace(/ /g, '_') + '.csv'; a.click(); R() }
+
+        /* ---------- sample data (dates are relative to today) ---------- */
+        function seed(x) {
+            const d = n => add(new Date(), n), prev = n => { const t = new Date(); t.setDate(15); t.setMonth(t.getMonth() - n); return day(t) };
+            [['Siti N.', 'Developer'], ['Jason T.', 'QA'], ['Kumar S.', 'Designer'], ['Nadia Z.', 'Analyst']].forEach(s => x.staff.push({ n: s[0], s: s[1], a: true, p: null, lv: false }));
+            const K = ['client@kenari.example', 'Kenari Logistics Sdn Bhd'], O = ['client@orchid.example', 'Orchid Retail Sdn Bhd'];
+            const mk = (c, title, desc, cost, ago, o) => { const p = { id: ++x.seq, owner: c[0], client: c[1], title, desc, feat: 'User sign-in\nDashboard\nReports', due: d(120 - ago), budget: cost, status: 'Requested', ms: [], staff: [], ch: [], tasks: [], issues: [], docs: [], msgs: [], meets: [], pay: [], date: d(-ago), ...o }; x.P.push(p); return p };
+            const prop = (cost, s, e) => ({ init: 30, cost, start: d(s), end: d(e), deliv: 'Working system\nUser guide\nTraining session', terms: '30% initial payment, balance on acceptance. Changes are quoted separately.', deadline: d(7) });
+            const ms = (...a) => a.map(m => ({ n: m[0], due: d(m[1]), done: m[2] }));
+            mk(O, 'Online store website', 'Sell products online with stock control.', 42000, 170, { status: 'Completed', ref: 'NT-' + new Date().getFullYear() + '-001', prop: prop(42000, -160, -60), ms: ms(['Design sign-off', -130, true], ['Go live', -65, true]), staff: [6, 8], paid: 42000, accepted: d(-55), rating: 5, fb: 'Delivered on time and the team kept us informed.', pay: [{ date: d(-160), type: 'Initial payment', amt: 12600 }, { date: d(-50), type: 'Final payment', amt: 29400 }] });
+            mk(K, 'Driver mobile app', 'Delivery drivers update parcel status from their phones.', 36000, 130, { status: 'Completed', ref: 'NT-' + new Date().getFullYear() + '-002', prop: prop(36000, -120, -20), ms: ms(['Prototype', -90, true], ['Release', -25, true]), staff: [1, 7], paid: 10800, accepted: d(-12), rating: 4, fb: 'Good app. Communication could be faster.', pay: [{ date: d(-120), type: 'Initial payment', amt: 10800 }] });
+            const a = mk(K, 'Fleet tracking portal', 'See vehicle locations and delivery status in one place.', 60000, 60, { status: 'Active', ref: 'NT-' + new Date().getFullYear() + '-003', prop: prop(60000, -45, 75), ms: ms(['Requirements sign-off', -30, true], ['UI design', -5, true], ['Tracking module', 25, false], ['User acceptance testing', 65, false]), staff: [0, 2, 3], paid: 18000, pay: [{ date: d(-48), type: 'Initial payment', amt: 18000 }],
+                ch: [{ desc: 'Add SMS alerts for late deliveries', by: K[1], cost: 4500, days: 10, need: 1, pct: 8, ok: true, st: 'Awaiting client' }, { desc: 'Export trip history to Excel', by: 'Aisyah R.', cost: 0, days: 0, need: 0, pct: 0, ok: true, st: 'Awaiting evaluation' }],
+                tasks: [{ n: 'Build vehicle location API', who: 0, due: d(10), st: 'In progress', pct: 60, note: 'Endpoints done, testing next.' }, { n: 'Set up login and roles', who: 0, due: d(-10), st: 'Done', pct: 100, note: '' }, { n: 'Map screen design', who: 2, due: d(-5), st: 'Done', pct: 100, note: '' }, { n: 'Write tracking test cases', who: 3, due: d(15), st: 'To do', pct: 0, note: '' }],
+                issues: [{ t: 'GPS data arrives late on some devices', by: 'Aisyah R.', date: d(-3), st: 'Open' }], docs: [{ n: 'Requirements_Specification.pdf', by: 'Farid Hassan', date: d(-32) }, { n: 'UI_Mockups.pdf', by: 'Mei Ling', date: d(-6) }],
+                msgs: [{ by: 'Nur Aisyah', role: 'Client', type: 'Additional requirement', text: 'Can dispatchers filter vehicles by region?', date: d(-4) }, { by: 'Farid Hassan', role: 'Project manager', type: 'Message', text: 'Yes, we will include it in the tracking module.', date: d(-3) }],
+                meets: [{ date: d(-8), time: '10:00', who: 'Nur Aisyah, Farid Hassan, Mei Ling', agenda: 'Review UI design', outcome: 'Design approved with larger map controls.' }, { date: d(4), time: '14:30', who: 'Nur Aisyah, Farid Hassan, Aisyah R.', agenda: 'Tracking module demo', outcome: '' }] });
+            const b = mk(O, 'Loyalty programme system', 'Members collect and redeem points in every outlet.', 28000, 90, { status: 'Active', ref: 'NT-' + new Date().getFullYear() + '-004', prop: prop(28000, -75, 10), ms: ms(['Points engine', -30, true], ['Outlet rollout', -2, true]), staff: [4, 5], paid: 8400, pay: [{ date: d(-78), type: 'Initial payment', amt: 8400 }] });
+            x.staff[5] = { ...x.staff[5], lv: false, a: false };
+            [a, b].forEach(p => p.staff.forEach(i => { x.staff[i].a = false; x.staff[i].p = p.id }));
+            x.staff[9] = { ...x.staff[9], a: false, lv: true };
+            mk(K, 'Warehouse stock system', 'Track stock levels across two warehouses.', 48000, 6, { status: 'Proposal sent', prop: prop(48000, 14, 134) });
+            mk(O, 'Staff scheduling tool', 'Plan shifts for retail outlets.', 18000, 1);
+            x.sup = [{ id: 1, n: 'Selatan Cloud Services', reg: '202001012345', cat: 'Hosting', rate: 350, ch: 10, docs: 'SSM certificate, bank letter', owner: 'supplier@selatan.example', date: d(-150), st: 'Approved' }, { id: 2, n: 'Perisai Cyber Sdn Bhd', reg: '201901054321', cat: 'Cybersecurity', rate: 900, ch: 12, docs: 'SSM certificate, ISO 27001', owner: '', date: d(-100), st: 'Approved' }, { id: 3, n: 'KodTools Enterprise', reg: '202303098765', cat: 'Development tools', rate: 120, docs: 'SSM certificate', owner: '', date: d(-2), st: 'Pending' }];
+            const lg = (s, p, svc, u, date) => x.log.push({ s, p, svc, u, rate: x.sup[s].rate, ch: x.sup[s].ch, date });
+            lg(0, 2, 'Cloud hosting', 4, prev(2)); lg(0, 3, 'Cloud hosting', 5, prev(1)); lg(1, 3, 'Security review', 2, prev(1)); lg(0, 3, 'Cloud hosting', 5, d(0)); lg(1, 4, 'Penetration test', 1, d(0));
+            x.stm['0|' + prev(2).slice(0, 7)] = prev(1);
+            return x
+        }
+
+        S = load();
+        addEventListener('hashchange', route); addEventListener('keydown', e => { if (e.key == 'Escape') closeM() }); route();
+    </script>
+</body>
+
+</html>
